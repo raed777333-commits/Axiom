@@ -36,6 +36,12 @@ DevOps/infrastructure: UE5 build pipeline, MCP integration, observability.
   - `sync` (master team snapshot refresh)
   - `question` (QuestionPacket append for blocker/digest routing)
   - script path: /Users/shadi/Documents/Educational Game/coordination/scripts/orchestrator_stub.py
+- Hardened Windows bootstrap workflow to remove manual UE path friction:
+  - Added Unreal root auto-detection helper:
+    - /Users/shadi/Documents/Educational Game/AxiomUE5/scripts/detect_ue_root_windows.bat
+  - Updated generate/build/run scripts to consume auto-detection consistently.
+  - Added one-command bootstrap:
+    - /Users/shadi/Documents/Educational Game/AxiomUE5/scripts/bootstrap_windows.bat
 
 ## Open Questions
 - Follow /Users/shadi/Documents/Educational Game/coordination/inbox/questions.md for blocker items.
@@ -52,5 +58,5 @@ DevOps/infrastructure: UE5 build pipeline, MCP integration, observability.
 - Browser harness dependency notes are secondary to current UE5 runtime path.
 
 ## Last Sync Metadata (timestamp, synced_by)
-- timestamp: 2026-02-27T08:49:00Z
+- timestamp: 2026-02-27T09:02:00Z
 - synced_by: coordinator

@@ -24,6 +24,7 @@
   - `/Users/shadi/Documents/Educational Game/AxiomUE5/scripts/generate_project_files_windows.bat`
   - `/Users/shadi/Documents/Educational Game/AxiomUE5/scripts/build_editor_windows.bat`
   - `/Users/shadi/Documents/Educational Game/AxiomUE5/scripts/run_editor_windows.bat`
+  - `/Users/shadi/Documents/Educational Game/AxiomUE5/scripts/bootstrap_windows.bat`
 
 ## Coordination CLI
 - Verify: `python3 /Users/shadi/Documents/Educational\ Game/coordination/scripts/orchestrator_stub.py verify`
