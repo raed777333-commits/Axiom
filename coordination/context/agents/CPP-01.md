@@ -28,6 +28,11 @@ C++ gameplay engineering: movement, weapons, replication, virtue mechanics, NPC 
   - sprint drain / regen
   - slide stamina cost and gating
   - debug/state export includes stamina fields
+- Added runtime world bootstrap in `AAxiomGameMode` to support empty maps:
+  - auto floor spawn
+  - auto player start spawn
+  - auto base lighting/sky/fog spawn if missing
+- Locked character jump behavior to single jump (`JumpMaxCount=1`) for realism baseline.
 
 ## Open Questions
 - Follow /Users/shadi/Documents/Educational Game/coordination/inbox/questions.md for blocker items.
@@ -42,5 +47,5 @@ C++ gameplay engineering: movement, weapons, replication, virtue mechanics, NPC 
 - Prior web movement harness is deprecated as primary runtime path.
 
 ## Last Sync Metadata (timestamp, synced_by)
-- timestamp: 2026-02-27T06:15:00Z
+- timestamp: 2026-02-27T08:48:00Z
 - synced_by: coordinator

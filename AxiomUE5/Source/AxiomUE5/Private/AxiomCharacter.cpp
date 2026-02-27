@@ -9,6 +9,8 @@ AAxiomCharacter::AAxiomCharacter(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer.SetDefaultSubobjectClass<UAxiomCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
     GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
+    JumpMaxCount = 1;
+    JumpMaxHoldTime = 0.0f;
 
     FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
     FirstPersonCamera->SetupAttachment(GetCapsuleComponent());

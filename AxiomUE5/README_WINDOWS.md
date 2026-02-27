@@ -20,7 +20,23 @@
 6. Run editor:
    - `run_editor_windows.bat`
 
+## Updating Existing Clone (No Re-Clone Needed)
+From your existing repo folder:
+
+```powershell
+git pull origin main
+```
+
+Then rerun build if code changed:
+
+```powershell
+cd AxiomUE5\scripts
+.\build_editor_windows.bat
+.\run_editor_windows.bat
+```
+
 ## Notes
 - This project uses C++ classes under `Source/AxiomUE5`.
 - Generated folders (`Binaries`, `Intermediate`, `Saved`, `DerivedDataCache`) are intentionally excluded from git.
 - If generation/build fails, open the `.uproject` from Unreal Editor once and retry the scripts.
+- If Unreal says modules are missing, choose `Yes` to build; this is expected on fresh machines.

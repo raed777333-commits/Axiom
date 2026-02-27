@@ -30,6 +30,12 @@ DevOps/infrastructure: UE5 build pipeline, MCP integration, observability.
   - /Users/shadi/Documents/Educational Game/AxiomUE5/scripts/build_editor_windows.bat
   - /Users/shadi/Documents/Educational Game/AxiomUE5/scripts/run_editor_windows.bat
   - /Users/shadi/Documents/Educational Game/AxiomUE5/README_WINDOWS.md
+- Upgraded coordinator Python runtime from scaffold-only verification to active CLI operations:
+  - `verify` (contract + roster + schema checks)
+  - `report` (team/task/question metrics)
+  - `sync` (master team snapshot refresh)
+  - `question` (QuestionPacket append for blocker/digest routing)
+  - script path: /Users/shadi/Documents/Educational Game/coordination/scripts/orchestrator_stub.py
 
 ## Open Questions
 - Follow /Users/shadi/Documents/Educational Game/coordination/inbox/questions.md for blocker items.
@@ -46,5 +52,5 @@ DevOps/infrastructure: UE5 build pipeline, MCP integration, observability.
 - Browser harness dependency notes are secondary to current UE5 runtime path.
 
 ## Last Sync Metadata (timestamp, synced_by)
-- timestamp: 2026-02-27T06:29:00Z
+- timestamp: 2026-02-27T08:49:00Z
 - synced_by: coordinator
