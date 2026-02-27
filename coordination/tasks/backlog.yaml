@@ -1,0 +1,92 @@
+version: 1
+generated_at_utc: "2026-02-27T00:00:00Z"
+task_records:
+  - id: T-20260227-001
+    team: ROLE1_CPP
+    agent_id: CPP-01
+    focus_area: Movement, weapon prototype, replication, UE5 module boundaries
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE1_CPP.md
+    acceptance_criteria: Report defines architecture, top risks, and traceable spec references.
+
+  - id: T-20260227-002
+    team: ROLE2_BP
+    agent_id: BP-01
+    focus_area: Repair workbench contracts, HUD wiring, trigger reliability
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE2_BP.md
+    acceptance_criteria: Report specifies blueprint interface contracts, event flow, and failure handling.
+
+  - id: T-20260227-003
+    team: ROLE3_LEVEL
+    agent_id: LVL-01
+    focus_area: Urban Decay biome checklist, navmesh strategy, Lumen constraints
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE3_LEVEL.md
+    acceptance_criteria: Report provides level assembly sequence, quality gates, and measurable targets.
+
+  - id: T-20260227-004
+    team: ROLE4_ASSET
+    agent_id: AST-01
+    focus_area: CC0/CC-BY source shortlist, import-retarget standards, license audit template
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE4_ASSET.md
+    acceptance_criteria: Report lists compliant sources, import policy, and provenance logging format.
+
+  - id: T-20260227-005
+    team: ROLE5_CONTENT
+    agent_id: CNT-01
+    focus_area: Discipline map, AXIOM prompt boundaries, anti-manipulation dialogue constraints
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE5_CONTENT.md
+    acceptance_criteria: Report defines curriculum sequencing and bounded assistant response policy.
+
+  - id: T-20260227-006
+    team: ROLE6_QA
+    agent_id: QA-01
+    focus_area: Test matrix, desync/latency plan, exploit checklist
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE6_QA.md
+    acceptance_criteria: Report includes test coverage matrix and pass/fail gates tied to CI.
+
+  - id: T-20260227-007
+    team: ROLE7_AUDIO
+    agent_id: AUD-01
+    focus_area: Adaptive music layers and SFX coverage matrix
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE7_AUDIO.md
+    acceptance_criteria: Report defines stem design, transition rules, and asset naming standards.
+
+  - id: T-20260227-008
+    team: ROLE8_DEVOPS
+    agent_id: OPS-01
+    focus_area: UE5+MCP architecture, CI gates, observability requirements
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE8_DEVOPS.md
+    acceptance_criteria: Report details environment topology, build/test/deploy flow, and SLO metrics.
+
+  - id: T-20260227-009
+    team: ROLE9_VIRTUE
+    agent_id: VRT-01
+    focus_area: Virtue point tables and perverse-incentive analysis protocol
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE9_VIRTUE.md
+    acceptance_criteria: Report provides score framework, abuse tests, and ethics review gates.
+
+  - id: T-20260227-010
+    team: ROLE10_NPC
+    agent_id: NPC-01
+    focus_area: Personality schema, memory persistence, trust gain/loss curves
+    status: done
+    dependencies: []
+    deliverable: /Users/shadi/Documents/Educational Game/coordination/research/sprint_01/ROLE10_NPC.md
+    acceptance_criteria: Report defines data schema, memory lifecycle, and behavior validation protocol.

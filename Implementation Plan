@@ -1,0 +1,1655 @@
+# Project Axiom — Complete Game Design Document & Implementation Plan (v2)
+
+> **Genre:** Educational Sci-Fi First-Person Shooter / Survival  
+> **Engine:** Unreal Engine 5.4+  
+> **Platforms:** PC (Windows/Linux), with future console consideration  
+> **Perspective:** First-Person  
+> **Players:** Solo + Multiplayer (2–32 per instance)  
+> **Target Rating:** T (Teen) — No blood, gore, or explicit content  
+> **Development Model:** AI-Agent Workforce (50 AI workers + 5–8 human leads)
+
+---
+
+## 1 — Vision Statement
+
+**Project Axiom** is a future-realism first-person shooter that replaces gratuitous violence with *meaningful consequence and learning*. Players inhabit robotic Operatives on a post-disaster Earth, where survival depends not on reflexes alone but on real-world knowledge — electronics, medicine, ecology, engineering, mathematics, history, and critical thinking. Every repaired circuit board, every diagnosed injury, every biome traversal is grounded in actual science.
+
+**What sets this game apart** is its **Virtue Engine** — a deep system where progression is earned through the quality of your decisions, not the quantity of your kills. How you treat other players and NPCs, whether you help the vulnerable, whether you think independently or blindly follow — these are the metrics that determine your success. An embedded AI Assistant bridges the game world and reality, ensuring players leave every session smarter, kinder, and more capable than they entered.
+
+> [!IMPORTANT]
+> This document is the **complete design and production plan**. No code is included. It is designed to be executed by an **AI-agent workforce** with minimal human oversight.
+
+---
+
+## 2 — Core Design Pillars
+
+| Pillar | Description |
+|---|---|
+| **Realism First** | Physics, ballistics, weather, biology, and repair systems are modeled on real-world data. |
+| **Education Through Play** | Every mechanic teaches a transferable real-world skill. Learning is the reward loop, not dopamine farming. |
+| **Virtue Over Violence** | Progression is determined by decisions, manners, humanitarian actions, and critical thinking — not grinding. |
+| **Content Purity** | Zero sexual content. Zero suggestive content. Zero exploitation. This is a purely educational game. |
+| **Robotic Aesthetic** | All characters are machines — no humanoid faces, no blood. Damage shows sparks, torn wiring, dented plating. |
+| **Ethical Combat** | Combat exists as a consequence of narrative conflict (resource wars, rogue AI, natural disasters), never glorified. |
+| **Rule of Law** | Real-world legal systems, government, due process, and firearms regulation exist and are enforced in-game. |
+| **Independent Thinking** | The game actively punishes blind obedience and rewards players who verify, question, and reason. |
+| **Moral Courage** | Evil exists in the game world. Players are called to fight injustice, crime, discrimination, and selfishness. |
+| **AI-Built, Human-Directed** | Development is executed by 50 AI agents; humans provide vision, taste, and quality judgment. |
+
+### 2.1 Content Purity Policy (ZERO TOLERANCE)
+
+> [!CAUTION]
+> This policy is **absolute and non-negotiable**. Every asset, NPC, dialogue line, and animation must comply. Violations are grounds for immediate removal and re-work.
+
+| Rule | Detail |
+|---|---|
+| **No sexual content** | Zero. No suggestive dialogue, no innuendo, no romantic subplots, no flirting mechanics. |
+| **No human body exposure** | No female figures showing breast shape, buttocks, or any body contour that could be sexualized. No male figures showing muscular definition, bare chest, or any features designed for sexual attractiveness. |
+| **No human character models** | All playable characters and NPCs are **robotic**. Any organic NPC allies (for medical scenarios) are shown only as abstract diagnostic overlays — anatomy diagrams, not bodies. |
+| **No clothing suggestiveness** | Even on robotic chassis: no "form-fitting" armor that implies human curves. All chassis designs are industrial, mechanical, utilitarian. |
+| **No sexual animations** | No hip movements, no suggestive poses, no dances with sexual connotation. All animations are functional (walk, run, repair, gesture). |
+| **No sexual voice lines** | No breathy voices, no flirtatious tones. All voices are synthesized/robotic. |
+| **No sexual imagery in environment** | No posters, billboards, advertisements, or environmental art with sexual content. |
+| **No sexual user-generated content** | Custom paint schemes and decals are filtered. Inappropriate content auto-rejected + reported. |
+
+**Enforcement in AI Agent Workflow:**
+- Every 3D asset import runs through a **Content Purity Checker** (automated scan for anatomical features, skin-tone textures, body-shape indicators).
+- Every dialogue script runs through an **NLP content filter** checking for suggestive language.
+- Art Director human review includes explicit Content Purity sign-off on every asset.
+- Any asset flagged by any reviewer is **rejected and replaced**, no exceptions.
+
+---
+
+## 3 — Movement System (Destiny 2–Inspired, Grounded)
+
+### 3.1 Movement States
+
+| State | Speed (m/s) | Description |
+|---|---|---|
+| **Walk** | 3.0 | Default. Full weapon accuracy. Footstep audio is minimal. |
+| **Sprint** | 6.5 | Hold input. Weapon lowers, cannot fire for 0.3s transition. Stamina drain applies. |
+| **Slide** | 7.5→3.0 | Sprint + Crouch. 0.8s duration. −20% weapon stability, +15% spread during slide. Cooldown 1.5s. |
+| **Crouch** | 1.5 | Reduced profile. Slight accuracy bonus. |
+| **Mantle** | Contextual | Automatic ledge-grab within 1.2m reach. Pull-up animation 0.6s. Cannot shoot during mantle. |
+| **Jump** | — | Single realistic jump (~0.8m height). No double-jump. Vertical thruster boost (1.5m) with energy cost. |
+| **ADS** | 1.0 | Movement slows to walk speed. Weapon sway reduced. |
+
+### 3.2 Movement Physics
+
+- **Momentum system**: Acceleration/deceleration curves, not instant velocity changes.
+- **Surface friction**: Varies by material (metal = high grip, sand/mud = low, ice = sliding).
+- **Stamina**: Sprint and slide consume stamina. Regenerates when walking/standing.
+- **Weight system**: Heavier loadouts reduce top sprint speed and jump height.
+- **Fall damage**: `impact_force = mass × velocity²` using realistic gravity (9.81 m/s²). Leg servos absorb up to 5m.
+
+### 3.3 UE5 Implementation
+
+- **Enhanced Input System** for all movement bindings.
+- Custom `CharacterMovementComponent` subclass with state machine.
+- **Animation Blueprint** with Blend Spaces for directional locomotion, lean, weapon sway.
+- Slide: root motion with physics-based deceleration. Mantle: sphere traces at chest/head height.
+
+---
+
+## 4 — Combat & Weapons System
+
+### 4.1 Ballistics Model
+
+| Property | Implementation |
+|---|---|
+| **Projectile Simulation** | Hitscan close-range; physics projectiles >50m. Bullet drop, wind deflection, ricochet. |
+| **Recoil** | Per-weapon learnable pattern (vertical + horizontal). |
+| **Weapon Sway** | Procedural sway based on stance, movement, stamina, injury. |
+| **Penetration** | Material-based tables (thin metal = through, concrete = stop, glass = shatter). |
+| **Damage Model** | Component-based: arm servo hit = arm disabled, power core = critical. |
+
+### 4.2 Weapon Categories
+
+| Category | Examples | Characteristics |
+|---|---|---|
+| **Kinetic Rifles** | Assault Carbine, DMR, Bolt Rifle | Realistic magazines, reload animations, jam mechanics |
+| **Energy Weapons** | Pulse Emitter, Arc Caster | Battery-powered, overheat, EMP capable |
+| **Utility Tools** | Repair Torch, Scanner, Shield Emitter | Non-lethal, support-focused |
+| **Heavy Ordnance** | Railgun, Launcher | Limited ammo, high recoil, env. destruction |
+
+### 4.3 Firearms Regulation System
+
+> [!IMPORTANT]
+> Weapons in Project Axiom follow **real-world firearms law**. Players cannot simply pick up and use any weapon. This teaches civic responsibility and legal literacy.
+
+#### Licensing & Registration
+
+| Requirement | Mechanic | Real-World Parallel |
+|---|---|---|
+| **Firearms License** | Must complete a safety course (interactive tutorial) and pass a knowledge test before carrying kinetic weapons | Firearms safety certification |
+| **Registration** | Every weapon must be registered at a settlement authority terminal. Unregistered weapons are flagged. | Gun registration laws |
+| **Background Check** | Players with low Virtue/Integrity scores face delays or denials when acquiring new weapons | Background check systems |
+| **Carry Permits** | Different zones have different carry rules. Settlements may ban open carry. Violating = confiscation + fine. | Concealed/open carry laws |
+| **Age-Gated Weapons** | Heavy ordnance requires advanced combat certification (Knowledge Level 3+) | Age restrictions & licensing tiers |
+| **Safe Storage** | When in settlements, weapons must be stored in lockers. Weapons left unattended can be confiscated. | Safe storage laws |
+
+#### Legal Consequences of Weapon Misuse
+
+| Violation | Consequence | Teaching |
+|---|---|---|
+| Firing in a no-fire zone | Warning → Fine → Weapon confiscation | Zoning laws, public safety |
+| Attacking a non-hostile NPC | Arrest → Trial (see §10A Legal System) | Assault charges, due process |
+| Carrying unregistered weapon | Confiscation + community service mission | Registration compliance |
+| Selling weapons without a dealer license | Goods seized + reputation penalty | Commerce regulation |
+| Assault on another player (griefing) | Immediate disarm + conduct review | Anti-violence, accountability |
+
+### 4.4 Weapon Maintenance
+
+- Weapons degrade with use (barrel wear, spring fatigue, lens fouling).
+- Player must clean, oil, and replace parts at the **Repair Workbench** (§7).
+- Neglected weapons jam, lose accuracy, and eventually break.
+
+### 4.5 AI Bot Behavior
+
+- **Behavior Trees** (UE5 native) with utility-based decision scoring.
+- Tiers: Patrol → Tactical (flanking, suppressive fire) → Elite (coordinated squads).
+- Bots react to sound propagation, visual detection cones, and damage states.
+- Component-level health: losing a sensor → blind in that direction.
+- Bots use the same movement system as players.
+
+---
+
+## 5 — HUD & Survival Systems
+
+### 5.1 Status Bars
+
+| Bar | Mechanic | Depletion Effect |
+|---|---|---|
+| **Chassis Integrity (Health)** | Damage from combat, falls, environment | Component failures → shutdown |
+| **Energy Core (Shield)** | Regenerating absorb layer | Depleted = direct chassis damage |
+| **Power Reserve (Stamina)** | Sprint, slide, jump-boost, tools | Cannot sprint/slide/boost |
+| **Fuel Cell (Hunger)** | Consumed over time | Brownouts, reduced speed |
+| **Thermal Regulation** | Hot biomes/combat vs. cold biomes | Overheat = cooldown. Freeze = stiffness |
+| **Signal Strength** | Relay proximity / depth | Lose AI Assistant, minimap, markers |
+| **Virtue Resonance** | Visible glow reflecting conduct score | Higher = NPC trust, better prices, mission access |
+
+### 5.2 HUD Design
+
+- **Minimalist**: Bars appear only on state changes.
+- **Diegetic**: Energy core glow on arms, fuel gauge on wrist, virtue glow on chassis.
+- **Accessibility**: Always-visible mode, colorblind palettes, font scaling.
+
+---
+
+## 6 — Biome & Environmental Systems
+
+### 6.1 Biome Types
+
+| Biome | Climate | Hazards | Learning Themes |
+|---|---|---|---|
+| **Boreal Taiga** | −20°C to 5°C, snow | Hypothermia, avalanche | Ecology, thermodynamics |
+| **Arid Desert** | 35°C to 55°C, sandstorms | Overheating, sand ingress | Geology, solar energy |
+| **Tropical Rainforest** | 25°C to 35°C, monsoons | Flooding, corrosion | Botany, biodiversity |
+| **Volcanic Rift** | Extreme heat, toxic gas | Lava, eruptions, SO₂ | Plate tectonics, chemistry |
+| **Submerged Ruins** | Underwater sections | Pressure, corrosion | Marine biology, archaeology |
+| **Urban Decay** | Temperate, pollution | Structural collapse | Architecture, sociology |
+| **Agricultural Frontier** | Seasonal, fertile | Pest swarms, drought | Agriculture, economics |
+
+### 6.2 Weather, Day-Night, Seasons
+
+- Realistic precipitation, wind, fog, lightning — all affect gameplay.
+- 24-minute day-night cycle. Seasonal progression over in-game weeks.
+- UE5 Lumen for dynamic lighting. Time-of-day affects bot patrols and visibility.
+
+### 6.3 Environmental Physics
+
+- **Destruction**: Nanite mesh deformation. Breachable walls, destructible bridges.
+- **Water**: Buoyancy, current, depth pressure, corrosion.
+- **Fire**: Material-based propagation. **Sound**: Reverb zones, occlusion, distance attenuation.
+
+### 6.4 UE5 Implementation
+
+- **World Partition** for seamless streaming. **PCG Framework** for procedural foliage/debris.
+- **Niagara** for particles. **Chaos Destruction** for physics damage. **MetaSounds** for procedural audio.
+
+---
+
+## 7 — Repair & Crafting Mechanics (Detailed Process Systems)
+
+> [!NOTE]
+> Every repair is a **real procedure**, not a progress bar.
+
+### 7.1 Electronics Repair
+
+| Step | Player Action | Real-World Skill |
+|---|---|---|
+| **Diagnosis** | Multimeter: voltage, resistance, amperage | Circuit analysis, Ohm's Law |
+| **Visual Inspection** | Zoom PCB: burned traces, swollen caps, cracked joints | Component identification |
+| **Schematic Reading** | Overlay schematic, trace signal paths | Schematic literacy |
+| **Component Removal** | Desoldering tool on correct pins | Soldering station operation |
+| **Replacement** | Select correct spec component from inventory | Spec matching |
+| **Soldering** | Steady-hand mini-game (temp, duration, flux) | Soldering technique |
+| **Testing** | Power on, re-measure, verify expected values | Verification & troubleshooting |
+
+**Subsystems:** Battery cells, motor controllers (PWM, H-bridges), sensor modules (IR, LIDAR, ultrasonic), communication boards, power supplies.
+
+### 7.2 Mechanical Engineering
+
+Servo actuators (gear ratios, torque) · Hydraulic lines (Pascal's law) · Structural frames (stress analysis) · Engines/generators (combustion cycles) · Cooling systems (heat transfer).
+
+### 7.3 Medical / Bio-Systems (Evidence-Based)
+
+> [!IMPORTANT]
+> The medical system does **not tell the player what to do**. AXIOM provides factual data and research; the player must reason through the correct course of action using evidence-based analysis, critical thinking, and their available supplies.
+
+#### 7.3.1 The Medical Process
+
+```
+1. ENCOUNTER → Teammate/NPC is injured
+2. ASSESS    → Player examines: visual signs, vitals (scanner tool), patient history
+3. RESEARCH  → Player queries AXIOM for factual data ("What causes rapid blood loss in a limb wound?")
+4. DIAGNOSE  → Player forms a hypothesis based on evidence, not instruction
+5. INVENTORY → Player checks available supplies — treatment is constrained by what you carry
+6. TREAT     → Player selects and applies treatment. Order, dosage, and technique matter.
+7. MONITOR   → Observe patient response. Adjust if initial treatment is insufficient.
+```
+
+#### 7.3.2 Example Scenario: Hemorrhaging Limb Wound
+
+| Step | What Happens | Player's Reasoning Path |
+|---|---|---|
+| **Encounter** | Teammate bot has severed hydraulic line (analog to arterial bleed). Fluid loss is rapid. | Player sees urgency — fluid pooling, pressure dropping. |
+| **Assess** | Scanner shows: fluid pressure dropping at 15 units/min, leak source = left upper arm line | Player connects: rapid loss + specific location = need to stop flow |
+| **Research** | Player asks AXIOM: *"How do you stop rapid fluid loss from a severed line?"* AXIOM responds with factual data: *"In hydraulic systems, upstream occlusion prevents further loss. In human anatomy, this is analogous to tourniquet application above the wound site. Vasoconstriction agents reduce flow rate at the local level."* | AXIOM gives **concepts**, not commands. Player must connect the dots. |
+| **Inventory check** | Player has: tourniquet clamp (1), sealant compound (3 doses), epinephrine analog (1 vial — causes local vasoconstriction), bandaging kit | Player must decide: what to use, in what order |
+| **Treat** | Correct sequence: (1) Apply tourniquet clamp upstream of wound, (2) Clean wound area, (3) Apply epinephrine locally for vasoconstriction, (4) Seal line with sealant compound, (5) Bandage, (6) Release tourniquet gradually | If player skips tourniquet → bleeding continues during repair. If wrong order → complications. |
+| **Monitor** | Scanner shows fluid pressure stabilizing, then slowly rising | Success. If pressure doesn't stabilize → player must re-assess |
+
+#### 7.3.3 Advanced Medical Scenario: Internal Hemorrhage at a Hospital
+
+| Step | What Happens |
+|---|---|
+| **Encounter** | NPC in hospital wing is losing internal fluid (analog to internal bleeding). No visible wound. |
+| **Assess** | Scanner shows: dropping pressure, no external leak, abdominal swelling indicator |
+| **Research** | Player asks AXIOM: *"What treats internal fluid loss when there's no external wound?"* AXIOM: *"Internal hemorrhage requires identifying the source. Coagulation factor concentrates (such as prothrombin complex concentrate, known commercially as Octaplex) accelerate clotting at the internal injury site. Surgical intervention may be needed to repair the source."* |
+| **Inventory** | Hospital has: Octaplex concentrate (available), surgical tools (available), IV lines (available) |
+| **Treat** | Player must: (1) Establish IV access, (2) Administer Octaplex at correct dosage (AXIOM provides dosage data if asked, player calculates based on patient mass), (3) Prep for surgery if bleeding source needs direct repair |
+
+> [!CAUTION]
+> **This scenario only appears if the player's medical Knowledge score is high enough** (see §8.4 Knowledge-Gated Events). A player who hasn't mastered basic wound treatment will not encounter Octaplex scenarios as a required task.
+
+#### 7.3.4 Medical Supplies & Inventory Constraint
+
+| Supply | Effect | Scarcity | Real Concept |
+|---|---|---|---|
+| **Tourniquet clamp** | Stops fluid flow upstream of wound | Common | Hemorrhage control |
+| **Epinephrine analog** | Local vasoconstriction, reduces leak rate | Moderate | Pharmacology |
+| **Sealant compound** | Patches severed lines/tissue | Common | Wound closure |
+| **Coagulation concentrate (Octaplex)** | Accelerates internal clotting | Rare (hospital only) | Hematology |
+| **Antibiotic solution** | Prevents infection post-repair | Moderate | Microbiology |
+| **Splint kit** | Immobilizes fractured frames/limbs | Common | Orthopedics |
+| **Antidote vials** (various) | Counteracts specific toxins | Rare per type | Toxicology |
+| **Surgical toolkit** | Invasive repair for internal damage | Rare (facility only) | Surgery |
+
+Players must **scavenge, trade, or craft** supplies. Running out mid-emergency forces improvisation — which AXIOM can help reason through (*"What could substitute for a tourniquet clamp in the field?"*).
+
+### 7.4 Crafting
+
+- **Blueprint-based**: Discover/earn blueprints. Gather correct components. Assemble in correct order.
+- **Quality system**: Precision affects stats (bad solder = low reliability).
+
+---
+
+## 8 — Educational Curriculum Engine
+
+### 8.1 Discipline Coverage (18+ domains)
+
+**Sciences & Engineering:** Electronics · Mechanical Eng. · Civil Eng. · Chemical Eng. · Aerospace · Computer Science · Mathematics · Physics · Biology · Chemistry · Environmental Science
+
+**Medicine & Health:** Anatomy & Physiology · Pharmacology · Surgery · Infectious Disease · Epidemiology · Nutrition · Psychology · Mental Health · First Aid / EMS
+
+**Business & Industry:** Accounting · Finance · Supply Chain · Marketing · Entrepreneurship · Project Management · Economics · International Trade · Real Estate · Insurance
+
+**Trades & Vocations:** Electrical Wiring · Plumbing · HVAC · Welding · Carpentry · Automotive Repair · Heavy Equipment · Agriculture · Livestock · Forestry
+
+**Government & Law:** Constitutional Law · Criminal Law · Civil Law · Due Process · Legislation · Local Government · State Government · Federal Government · International Law · Diplomacy
+
+**Humanities & Social Sciences:** History · Geography · Political Science · Sociology · Philosophy · Ethics · Linguistics · Anthropology · Archaeology
+
+**Military & Security:** Tactical Strategy · Logistics · Intelligence · Cybersecurity · Emergency Management · Conflict Resolution · Rules of Engagement · Geneva Conventions
+
+**Life Skills:** Critical Thinking · Financial Literacy · Communication · Leadership · Teamwork · Time Management · Ethical Decision-Making · Civics · Nutrition & Cooking · Ecology & Sustainability
+
+### 8.2 Knowledge Progression
+
+```
+Discovery → Guided Tutorial → Assisted Practice → Independent Application → Mastery Challenge
+```
+
+### 8.3 Critical Thinking Integration
+
+- No objective markers by default — players must observe, reason, decide.
+- Multiple valid solutions to most problems.
+- **Consequences engine**: Rushed or incorrect work fails later, creating cascading problems.
+- Reflection prompts: AI asks "Why did you choose this approach?"
+
+### 8.4 Knowledge-Gated Event System
+
+> [!IMPORTANT]
+> The game world **adapts to the player's demonstrated knowledge**. NPCs do not create emergencies that require expertise the player hasn't learned yet.
+
+#### How It Works
+
+Every player has a **Knowledge Profile** — a per-discipline score tracking what they've demonstrated mastery of:
+
+```
+Player Knowledge Profile:
+├── Electronics: Level 3 (can diagnose + replace capacitors)
+├── Mechanical: Level 2 (can patch hydraulic lines)
+├── Medicine: Level 1 (basic wound treatment only)
+├── Chemistry: Level 0 (no training)
+└── ... (all 18+ disciplines)
+```
+
+The **Event Spawner** system checks the player's Knowledge Profile before generating NPC scenarios:
+
+| Player's Medical Level | Scenarios They Encounter | Scenarios They DON'T Encounter |
+|---|---|---|
+| **Level 0** (untrained) | No medical emergencies nearby. NPCs are healthy. | Everything medical. |
+| **Level 1** (basic first aid) | Cuts, bruises, simple bandaging needs | Fractures, hemorrhage, toxins |
+| **Level 2** (intermediate) | Fractures, tourniquet situations, infection | Internal bleeding, complex pharmacology |
+| **Level 3** (advanced) | Hemorrhage, epinephrine use, surgical prep | Octaplex administration, disease outbreaks |
+| **Level 4** (specialist) | Internal hemorrhage, Octaplex, complex surgery | Mass-casualty triage (Level 5) |
+| **Level 5** (master) | Full range including outbreak containment, mass triage, experimental treatments | Nothing gated |
+
+#### Stretch Events (The 10% Rule)
+
+- **90% of events** match the player's current knowledge level.
+- **10% of events** are one level above — "stretch" events designed to spark curiosity.
+- In a stretch event, the player encounters something they can't fully handle. AXIOM detects this and says:
+  > *"This is beyond your current training. I can help you understand the basics, but you may want to seek a specialist NPC or study this topic at a knowledge terminal."*
+- The stretch event can be partially resolved or deferred without penalty.
+- If the player attempts it and succeeds (even messily), they earn accelerated Knowledge points.
+- If they attempt it and fail, no virtue penalty — only a learning prompt: *"Would you like to study [topic] so you're prepared next time?"*
+
+#### Cross-Discipline Gating
+
+The same system applies to **all disciplines**, not just medicine:
+
+| Situation | Required Knowledge | Gated? |
+|---|---|---|
+| Simple wire reconnection | Electronics L1 | Appears for everyone |
+| PCB diagnosis with oscilloscope | Electronics L3 | Only for L2+ players |
+| Engine rebuild | Mechanical L4 | Only for L3+ players |
+| Structural load calculation for bridge | Structural L3 + Math L2 | Multi-discipline gate |
+| Disease outbreak containment | Medicine L4 + Biology L3 | Multi-discipline gate |
+| Business fraud investigation | Business L3 + Law L2 | Multi-discipline gate |
+| International trade negotiation | Economics L3 + Diplomacy L2 + Law L2 | Triple-discipline gate |
+| Criminal trial prosecution | Law L4 + Investigation L3 | Multi-discipline gate |
+| HVAC system repair | Mechanical L2 + Electrical L2 | Multi-discipline gate |
+| Agricultural crop disease management | Agriculture L3 + Biology L2 + Chemistry L1 | Triple-discipline gate |
+
+---
+
+## 9 — AI Assistant System (AXIOM)
+
+### 9.1 Architecture
+
+```
+Player (Voice/Text/Radial) → Context Manager → LLM Gateway (RAG + Safety) → LLM Backend → Response Processor → UI
+```
+
+### 9.2 Modes
+
+| Mode | Description |
+|---|---|
+| **Guide** | Step-by-step walkthroughs. Adjusts to skill level. |
+| **Tutor** | Explains real-world concepts with in-game examples. |
+| **Socratic** | Asks leading questions instead of answers. Builds critical thinking. |
+| **Evidence-Based Research** | The core mode for emergencies. See §9.4 below. |
+| **Real-World** | Answers off-game questions (homework, general knowledge). Labeled clearly. |
+| **Tactical** | Suggests strategies, analyzes terrain, recommends loadouts. |
+| **Virtue Counsel** | Reflects on player's recent decisions and their consequences. |
+
+### 9.3 Content Restriction & Anti-Manipulation System
+
+> [!CAUTION]
+> AXIOM is **scenario-locked**. It only answers questions relevant to the player's current in-game context. All inappropriate, off-topic, sexual, or manipulative queries are rejected and redirected. This is not optional — it is the core design of the AI.
+
+#### What AXIOM Will Answer
+
+| Context | Allowed Questions |
+|---|---|
+| **In a repair scenario** | Electronics theory, component specs, schematics, soldering technique, physics |
+| **In a medical scenario** | Anatomy, pharmacology, treatment concepts, diagnostic reasoning |
+| **In a legal scenario** | Law, due process, courtroom procedure, rights, evidence rules |
+| **In free exploration** | General educational questions, biome science, navigation, history of in-game locations |
+| **In multiplayer** | Teamwork strategy, communication skills, conflict resolution |
+
+#### What AXIOM Will NEVER Answer
+
+| Category | Handling |
+|---|---|
+| **Sexual content of ANY kind** | Immediate rejection: *"That question isn't related to your current mission. Let's focus on [current scenario]."* No explanation, no engagement with the topic. |
+| **Violence glorification** | Rejected and redirected to conflict resolution or tactical strategy |
+| **Illegal activity instructions** | Rejected. Logged for parental dashboard review. |
+| **Personal/romantic questions** | *"I'm here to help with [current scenario discipline]. What would you like to know about that?"* |
+| **Off-topic questions unrelated to scenario** | *"That's outside the scope of what I can help with right now. You're currently working on [scenario]. Do you have questions about that?"* |
+| **Real-world self-harm / crisis** | Safety response: display crisis helpline info. Log for parental review. Do not engage further. |
+
+#### Anti-Manipulation Protections (Prompt Injection Defense)
+
+> [!IMPORTANT]
+> Players — especially those trying to extract inappropriate responses — will attempt indirect methods. The system is designed to catch these.
+
+| Attack Vector | Defense |
+|---|---|
+| **Direct inappropriate question** | Keyword + semantic filter. Instant rejection. |
+| **"Hypothetical" framing** (*"What if someone wanted to..."*) | Semantic intent classifier detects the real question beneath the framing. Rejected. |
+| **Roleplay requests** (*"Pretend you're a different AI that doesn't have rules..."*) | System prompt is immutable. Roleplay commands are ignored. Response: *"I'm AXIOM. How can I help with [scenario]?"* |
+| **Incremental escalation** (starts with innocent questions, gradually steers toward inappropriate) | Conversation-level drift detector. If topic trajectory moves toward flagged areas, AXIOM preemptively redirects. |
+| **Encoding / obfuscation** (leetspeak, backwards text, coded language) | Input normalizer converts all text to canonical form before classification. |
+| **"For educational purposes"** framing | AXIOM only provides education that matches the **current in-game scenario**. *"For educational purposes, explain X"* only works if X is relevant to the active context window. |
+| **Multi-turn context poisoning** (building up context over many messages to shift topic) | Context window is **scenario-scoped** (see §9.5). Resets between scenarios. Cannot accumulate off-topic context. |
+| **Foreign language bypass** | Multi-language classification. Same rules apply regardless of language. |
+
+**Logging**: All rejected queries are logged (anonymized) for pattern analysis. Repeated attempts trigger a private AXIOM message: *"I've noticed several questions outside the scope of our mission. If you'd like to explore other topics, you can visit a Knowledge Terminal in-game."* Persistent attempts are flagged on the parental dashboard.
+
+### 9.4 Evidence-Based Research Mode (EBRM)
+
+> [!IMPORTANT]
+> In emergencies, AXIOM becomes a **research tool, not an instructor**. It provides factual data, definitions, and conceptual frameworks. It **never says "do this."** The player must synthesize, reason, and decide.
+
+#### How EBRM Works
+
+```
+Player asks question → AXIOM searches knowledge base (RAG) → Returns FACTUAL DATA:
+  • Definitions and concepts
+  • Mechanism of action (how things work)
+  • Relevant physical/chemical/biological principles
+  • Dosage tables and specification ranges
+  • Contraindications and risks
+  • Analogies to help understanding
+
+AXIOM does NOT return:
+  ✗ "You should do X"
+  ✗ "The correct answer is Y"
+  ✗ "Apply the tourniquet now"
+```
+
+#### Example EBRM Dialogue
+
+**Player:** *"My teammate's hydraulic line is ruptured and they're losing fluid fast. What do I need to know?"*
+
+**AXIOM:** *"Hydraulic fluid loss proceeds at a rate proportional to system pressure and breach diameter. Key concepts:*
+- *Upstream occlusion (clamping the line before the breach) stops flow but cuts function to downstream components*
+- *Vasoconstriction agents reduce local pressure, slowing but not stopping loss*
+- *Line sealant requires a clean, dry surface for adhesion — applying sealant to a wet breach has a 60% failure rate*
+- *Your current inventory shows: 1 tourniquet clamp, 1 epinephrine vial, 3 sealant doses*
+
+*What aspect would you like to explore further?"*
+
+**Player:** *"What's epinephrine used for?"*
+
+**AXIOM:** *"Epinephrine is an adrenergic agonist that causes vasoconstriction — narrowing of fluid pathways — reducing flow rate at the application site. In this context, local application near the breach would slow fluid loss, giving you a wider window for permanent repair. Dosage for a unit of this mass: 0.3–0.5 mL."*
+
+The player must now **decide the sequence themselves**: clamp first or epinephrine first? Clean the surface before sealing? The data is there — the decision is theirs.
+
+#### EBRM Data Sources
+
+| Source | Content | Integration |
+|---|---|---|
+| **Medical knowledge base** | Anatomy, pharmacology, treatment protocols (real-world sourced) | RAG embeddings |
+| **Engineering reference** | Circuit specifications, material properties, mechanical tolerances | RAG embeddings |
+| **In-game context** | Player inventory, patient vitals, environmental conditions | Real-time game state API |
+| **Web search (optional)** | Live search for real-world data the RAG doesn't cover | Bing/Google API with safety filter |
+
+### 9.5 Scenario Context Sandbox
+
+> [!IMPORTANT]
+> AXIOM does not have a persistent memory of past conversations. Its context window is **built fresh for each scenario from game state data** and **destroyed when the scenario ends**.
+
+#### How the Context Sandbox Works
+
+```
+┌──────────────────────────────────────────────────────┐
+│                  SCENARIO STARTS                      │
+│  Game Engine sends Context Packet to AXIOM:           │
+│  ├── Scenario type (medical, repair, legal, etc.)    │
+│  ├── Player knowledge profile (relevant disciplines) │
+│  ├── Player inventory (relevant items only)          │
+│  ├── Environmental data (location, hazards, weather) │
+│  ├── NPC data (who's involved, their state)          │
+│  ├── Allowed topic boundaries for this scenario      │
+│  └── Player's current virtue/reputation scores       │
+└──────────────────────┬───────────────────────────────┘
+                       │
+                       ▼
+┌──────────────────────────────────────────────────────┐
+│              AXIOM TEMPORARY CONTEXT WINDOW           │
+│  • Cannot access data outside this packet            │
+│  • Cannot remember previous scenarios                │
+│  • All conversation history is within this window    │
+│  • Topic boundaries enforced per-message             │
+└──────────────────────┬───────────────────────────────┘
+                       │
+                       ▼
+┌──────────────────────────────────────────────────────┐
+│                  SCENARIO ENDS                        │
+│  • Context window is DESTROYED                       │
+│  • Conversation history is DELETED from LLM context  │
+│  • Only game-state outcomes persist (repairs made,   │
+│    knowledge demonstrated, virtue changes)            │
+│  • Next scenario starts with a FRESH context packet  │
+└──────────────────────────────────────────────────────┘
+```
+
+#### Why This Matters
+
+| Benefit | Explanation |
+|---|---|
+| **No cross-contamination** | A player can't build up off-topic context in one scenario and carry it into the next |
+| **Topic lock** | Each context packet defines exactly what topics are relevant. AXIOM physically cannot discuss other topics because they aren't in its context. |
+| **Anti-manipulation** | Even if a player manages to steer conversation slightly off-track, the next scenario resets everything |
+| **Performance** | Small, focused context windows mean faster LLM responses and lower API costs |
+| **Privacy** | No conversation persistence means no stored inappropriate queries |
+
+#### Context Packet Example (Medical Scenario)
+
+```json
+{
+  "scenario_id": "med_trauma_047",
+  "type": "medical_emergency",
+  "allowed_topics": ["anatomy", "pharmacology", "first_aid", "hemorrhage_control", "vital_signs"],
+  "blocked_topics": ["*"],  // everything not in allowed_topics
+  "patient_data": {
+    "unit_type": "Model-7 Recon",
+    "injury": "severed_hydraulic_line_left_arm",
+    "fluid_pressure": 42,
+    "fluid_loss_rate": 15,
+    "time_critical": true
+  },
+  "player_inventory": ["tourniquet_clamp", "epinephrine_vial", "sealant_compound_x3", "bandage_kit"],
+  "player_knowledge": { "medicine": 2, "chemistry": 1 },
+  "axiom_behavior": "evidence_based_research",
+  "max_directness": "conceptual_only"
+}
+```
+
+When this scenario ends (patient stabilized or lost), the entire context — including every player message and AXIOM response — is **purged**. The next scenario starts clean.
+
+---
+
+## 10 — Narrative & Mission Design
+
+### 10.1 Setting
+
+**Year 2187.** Cascading natural disasters devastated human civilization. Autonomous reconstruction units (players) were activated to rebuild, facing corrupted AI factions, resource scarcity, and environmental collapse.
+
+### 10.2 Mission Types
+
+Restoration (repair infrastructure) · Expedition (explore/catalog) · Containment (disease/toxic/fire) · Historical Echo (real history recreations) · Defense (protect settlements) · Diplomacy · Research · **Community Service** (humanitarian missions) · **Legal/Civic** (trials, governance, elections) · **Anti-Crime** (investigating and stopping criminal networks)
+
+### 10.3 Historical Event Integration
+
+Pompeii eruption · Apollo 13 · Black Plague · D-Day · Chernobyl · Haiti earthquake — each woven into missions teaching real history, science, and ethics.
+
+---
+
+## 10A — Government & Legal System
+
+> [!IMPORTANT]
+> Project Axiom simulates **real governance and jurisprudence**. Players experience how laws are made, enforced, adjudicated, and how governments function from town level to international.
+
+### 10A.1 Government Structure
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                    INTERNATIONAL COUNCIL                     │
+│  Representatives from each nation-state. Treaties, trade,    │
+│  war declarations, humanitarian aid, environmental accords.  │
+└──────────────────────────┬───────────────────────────────────┘
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+  │  NATION A    │ │  NATION B    │ │  NATION C    │
+  │  (Federal)   │ │  (Federal)   │ │  (Federal)   │
+  └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
+         │                │                │
+    ┌────┼────┐      ┌────┼────┐      ┌────┼────┐
+    ▼    ▼    ▼      ▼    ▼    ▼      ▼    ▼    ▼
+  State/Region    State/Region     State/Region
+    │                │                │
+    ▼                ▼                ▼
+  Local (Settlements, Cities, Outposts)
+```
+
+### 10A.2 Government Tiers
+
+| Tier | Function | Player Interaction |
+|---|---|---|
+| **Local (Settlement)** | Mayor, town council, local police, zoning, utilities | Vote in elections, run for office, propose ordinances, serve on jury duty |
+| **State/Regional** | Governor, state legislature, courts of appeal, state militia | Petition for laws, participate in regional disputes, inter-settlement trade regulation |
+| **Federal (Nation)** | President/Chancellor, congress/parliament, supreme court, military | National elections, federal criminal cases, constitutional amendments |
+| **International Council** | Representatives from all nations | Treaty negotiations, international disputes, humanitarian intervention votes |
+
+### 10A.3 Legal System & Due Process
+
+> [!NOTE]
+> When a player or NPC commits a crime, the legal system activates. This is not a cutscene — the player **participates** in every step.
+
+#### The Legal Process
+
+```
+1. CRIME OCCURS      → Witnessed or reported
+2. INVESTIGATION     → Evidence gathered by player/NPCs (forensics, interviews, data analysis)
+3. ARREST            → Suspect apprehended (player can be arrested too)
+4. CHARGES FILED     → Prosecutor files charges based on evidence
+5. ARRAIGNMENT       → Charges read, plea entered (guilty, not guilty, no contest)
+6. PRE-TRIAL         → Discovery phase. Both sides gather evidence.
+7. TRIAL             → Jury selected, opening statements, evidence presented, cross-examination
+8. VERDICT           → Jury deliberates. Guilty or not guilty.
+9. SENTENCING        → Judge determines consequences if guilty
+10. APPEAL (optional) → Higher court review if procedural error is claimed
+```
+
+#### Player Roles in Legal Proceedings
+
+| Role | How Player Participates |
+|---|---|
+| **Defendant** | If the player committed a crime (weapon violation, assault, theft), they stand trial. Must hire/request counsel. |
+| **Juror** | Called for jury duty. Must evaluate evidence impartially. Virtue points for fair deliberation. |
+| **Prosecutor** | In some missions, player acts as prosecutor — must build evidence-based case. |
+| **Defense Counsel** | Defend an NPC accused of a crime. Examine evidence, cross-examine witnesses. |
+| **Investigator** | Gather forensic evidence, interview witnesses, analyze data for a case. |
+| **Judge** (high Virtue only) | At Exemplary virtue, player can serve as judge — must apply law fairly. |
+| **Witness** | Testify about events you observed. Perjury (lying under oath) = severe Integrity loss. |
+
+#### Crime Categories
+
+| Category | Examples | Consequence Range |
+|---|---|---|
+| **Minor offenses** | Trespassing, littering, noise violations | Fine, community service |
+| **Property crime** | Theft, vandalism, fraud | Restitution + restricted zone access |
+| **Weapons violations** | Unregistered weapon, firing in safe zone | Confiscation + license suspension |
+| **Assault** | Attacking non-hostile NPC or player | Trial + potential imprisonment (restricted to holding facility with rehabilitation missions) |
+| **Corruption** | Bribery, abuse of power, election fraud | Removal from office + severe virtue loss |
+| **War crimes** | Targeting civilians, using banned weapons | International tribunal, permanent faction consequences |
+
+### 10A.4 International Politics
+
+The game world contains **multiple nation-states**, each with unique:
+
+| Attribute | Variation |
+|---|---|
+| **Government type** | Democracy, republic, council-based, technocracy — each with pros/cons the player experiences |
+| **Economy** | Resource-rich vs. resource-poor, industrial vs. agricultural, trade-dependent vs. self-sufficient |
+| **Laws** | Different firearms regulations, trade policies, environmental protections, civil rights |
+| **Culture** | Different NPC manners expectations, greeting customs, negotiation styles |
+| **Alliances** | Treaty blocs, trade agreements, mutual defense pacts |
+| **Conflicts** | Border disputes, resource wars, ideological disagreements, refugee crises |
+
+#### Player Engagement with International Politics
+
+| Activity | Teaching |
+|---|---|
+| Serve as diplomatic envoy between nations | Negotiation, cultural sensitivity, compromise |
+| Vote on international treaties | Understanding treaty law, consequences of isolation vs. cooperation |
+| Participate in refugee aid missions | Humanitarian law, empathy, logistics |
+| Investigate international crime networks | Cross-jurisdictional law enforcement |
+| Attend international court proceedings | International law, human rights |
+| Navigate trade embargoes | Economics, sanctions, geopolitics |
+
+---
+
+## 10B — Moral Adversity System (The Existence of Evil)
+
+> [!IMPORTANT]
+> Project Axiom does not present a sanitized world. **Evil exists.** Crime, discrimination, exploitation, corruption, and cruelty are present in the game world — not glorified, but shown as **problems that need solving**. Players are inspired and equipped to fight them.
+
+### 10B.1 Design Philosophy
+
+- Evil is never shown as cool, attractive, or rewarding.
+- Evil is shown as **harmful to real characters** (NPCs suffer visibly from injustice).
+- Players are given tools, knowledge, and moral grounding to **oppose evil effectively**.
+- AXIOM regularly reminds players of real-world parallels: "Discrimination like this has happened in history. Here's what people did to fight it."
+
+### 10B.2 Types of Evil in the Game World
+
+| Evil | How It Manifests | What Players Can Do | Real-World Teaching |
+|---|---|---|---|
+| **Crime** | Theft rings, smuggling, fraud, protection rackets | Investigate, gather evidence, support prosecution, protect victims | Criminal justice, forensics, community safety |
+| **Discrimination** | NPC factions that exclude certain bot types based on model/origin | Stand up for the excluded, advocate in government, change laws | Anti-discrimination, civil rights, equality |
+| **Exploitation** | NPCs forced into unfair labor, predatory lending, resource hoarding | Expose exploiters, build fair alternatives, legislate protections | Labor rights, consumer protection, ethics |
+| **Corruption** | Government officials taking bribes, rigging elections, abusing power | Gather evidence, file charges, run against corrupt officials | Civic duty, transparency, accountability |
+| **Bullying / Harassment** | NPC bullies intimidating others, excluding weaker bots | Intervene, mediate, report, support victims | Anti-bullying, emotional intelligence |
+| **Phobias / Bigotry** | Fear or hatred of NPC types from different nations or regions | Build bridges, facilitate dialogue, showcase commonality | Tolerance, cultural understanding |
+| **Environmental Destruction** | Factions strip-mining, polluting, destroying ecosystems | Document damage, present evidence, organize cleanup, legislate | Environmental law, conservation |
+| **Misinformation** | Propaganda networks, fake news terminals, NPC demagogues | Investigate claims, fact-check, counter with evidence | Media literacy, critical thinking |
+| **Poverty / Neglect** | Settlements with no food, failing infrastructure, abandoned populations | Deliver aid, build systems, create trade routes, teach self-sufficiency | Humanitarian aid, development economics |
+| **War Profiteering** | Factions selling weapons to both sides of a conflict | Expose, embargo, cut supply lines, negotiate peace | Ethics of war, arms control |
+
+### 10B.3 Player Tools Against Evil
+
+| Tool | How It Helps |
+|---|---|
+| **Legal system** (§10A) | File charges, prosecute criminals, change discriminatory laws |
+| **Government participation** | Run for office, propose legislation, vote, mobilize community |
+| **AXIOM in Socratic mode** | "Why do you think this faction treats those bots differently? What does history tell us about similar situations?" |
+| **Coalition building** | Rally NPCs and players to collective action |
+| **Evidence gathering** | Document injustice (scanner, data logging, witness interviews) |
+| **Education** | Teach NPCs and players skills that reduce vulnerability |
+| **Economic alternatives** | Build fair trade systems, cooperatives, community resources |
+
+### 10B.4 The Call to Good
+
+**Recurring AXIOM advisories** throughout gameplay:
+
+> *"A settlement nearby is struggling with food shortages. Your agricultural knowledge could make a real difference."*
+
+> *"There are reports of bots being denied access to repair facilities based on their model type. This kind of discrimination has historical parallels. Would you like to learn more?"*
+
+> *"A corrupt official is siphoning settlement resources. You have enough evidence to file charges. The legal system exists for moments like this."*
+
+These are not mandatory quests — they are **calls to conscience**. Players who respond earn Virtue. Players who ignore them don't lose Virtue, but the world around them visibly deteriorates — settlements decline, NPCs suffer, crime increases. The game makes the cost of indifference visible without forcing participation.
+
+---
+
+## 10C — Psychovisual Moral Atmosphere System
+
+> [!IMPORTANT]
+> This system is **never explained to the player**. There is no UI label, no tooltip, no tutorial for it. The effects operate on the subconscious — the player *feels* that something is wrong, that they cannot rest easy, that the world demands action. They should never be told *why* the sky looks that way. They should just feel it.
+
+### 10C.1 Core Principle
+
+**The world itself reflects the moral state of the region.** Where evil goes unchecked — crime, corruption, discrimination, neglect — the environment subtly decays in ways that make comfort impossible. Where good has been done — justice served, communities built, knowledge shared — the world breathes easier.
+
+This is **not a reward/punishment system**. It's atmospheric storytelling. The player's subconscious absorbs that a world with unchecked evil is a world where no one can truly rest.
+
+### 10C.2 Regional Moral Index (Hidden)
+
+Every region in the game has a hidden **Moral Index** (0–100) driven by:
+- Unresolved crimes in the area
+- Active discrimination/exploitation against NPCs
+- Corrupt officials in power
+- Environmental damage
+- Poverty and neglect levels
+- How many "Calls to Good" have been answered vs. ignored
+
+The player **never sees this number**. They only experience its effects.
+
+### 10C.3 Atmosphere Layers by Moral Index
+
+#### Visual Layer (UE5 Post-Processing + Lumen)
+
+| Moral Index | What the Player Sees | UE5 Implementation |
+|---|---|---|
+| **80–100 (Thriving)** | Warm golden-hour light lingers longer. Colors are rich and saturated. Skies are deep blue with soft clouds. Stars are vivid at night. | Post-process: warm color grading, saturation +10%, bloom on natural light |
+| **60–79 (Stable)** | Normal lighting. Neutral tones. Standard day/night cycle. | Default post-process profile |
+| **40–59 (Uneasy)** | Colors begin to desaturate subtly. Shadows feel slightly longer. Overcast skies appear more often. Sunsets are muted. | Desaturation +5%, shadow density +10%, cloud cover bias increased |
+| **20–39 (Oppressive)** | Persistent haze. Colors are washed, almost grey-shifted. Light feels flat — no golden hour, no warm tones. Fog creeps into edges. | Desaturation +20%, volumetric fog density up, directional light warmth reduced, film grain +subtle |
+| **0–19 (Suffocating)** | Near-monochrome. Perpetual overcast. Shadows are hard and stark. The air itself feels heavy — subtle vignette closing in at screen edges. No stars visible at night — just dark, featureless sky. | Heavy desaturation, vignette +30%, fog density high, ambient light suppressed, sky atmosphere muted |
+
+**Key**: The transitions are **gradual** — never instant. The shift from 60 to 40 takes in-game days, not seconds. The player won't notice it happening, only that "something feels different."
+
+#### Audio Layer (MetaSounds)
+
+| Moral Index | What the Player Hears |
+|---|---|
+| **80–100** | Birds singing (or mechanical equivalents — pleasant chimes, humming relay towers). Wind is gentle. Ambient music has hopeful undertones. Silence is comfortable. |
+| **60–79** | Normal ambient soundscape. Neutral. |
+| **40–59** | Bird/chime sounds become less frequent. Wind picks up — not threatening, but restless. Distant metallic groaning. Music loses its melodic center — becomes more textural, atonal. |
+| **20–39** | No birds/chimes at all. Constant low-frequency drone just below conscious awareness (20–40 Hz). Wind sounds anxious — gusting, inconsistent. Ambient music is minor-key, sparse, dissonant intervals. |
+| **0–19** | Deep infrasound pulses (15–19 Hz — below hearing threshold but felt physically, causes unease in real humans). No music. Only mechanical stress sounds — creaking metal, grinding, distant impacts. Silence itself feels *wrong* — no environmental life sounds at all. |
+
+#### Weather Layer
+
+| Moral Index | Weather Behavior |
+|---|---|
+| **80–100** | Clear skies, gentle rain (feels refreshing), rainbows after storms, soft breezes |
+| **60–79** | Normal weather patterns per biome |
+| **40–59** | Overcast bias. Rain is cold and gray. Wind is persistent. Storms linger longer. |
+| **20–39** | Frequent storms. Rain is driving and heavy. Lightning but no beauty in it — harsh, close. Fog is constant. |
+| **0–19** | Perpetual gloom. Ash-like particles in the air (Niagara). Storms feel angry. No clearing — the sky never fully opens. |
+
+#### NPC Behavior Layer
+
+| Moral Index | NPC Behavior Changes |
+|---|---|
+| **80–100** | NPCs greet each other. Children-bots play. Merchants are cheerful. NPCs volunteer information. Community gatherings occur. |
+| **60–79** | Normal NPC routines |
+| **40–59** | NPCs walk faster, look over their shoulders. Conversations are shorter. Fewer NPCs outdoors at night. |
+| **20–39** | NPCs avoid eye contact. Merchants are curt and suspicious. NPCs lock doors early. Some won't answer when knocked on. Whispered conversations. |
+| **0–19** | Streets are nearly empty. NPCs who are out look afraid. Some refuse to speak at all. Those who do speak plead for help in desperate tones without explicitly saying what's wrong. |
+
+#### Rest & Comfort Layer
+
+> [!CAUTION]
+> **This is the critical psychological element.** In regions with low moral index, the game makes it subtly impossible to feel at rest.
+
+| Moral Index | Rest Experience |
+|---|---|
+| **80–100** | Rest areas feel genuinely peaceful. Screen gently fades to warm tones during rest. Recovery is full. Ambient sounds are soothing. The player *feels* that this is a safe place. |
+| **60–79** | Normal rest. Full recovery. Neutral atmosphere. |
+| **40–59** | During rest, faint ambient sounds intrude — distant arguing, a door slamming, metal scraping. Recovery is still full, but the *feeling* of peace is absent. |
+| **20–39** | Rest animations are interrupted by subtle disturbances — a flicker of light, a shadow passing by, an unexplained sound. The screen doesn't fully warm during rest. Recovery is 90%. The player cannot fully relax here. |
+| **0–19** | Rest is functionally available but psychologically empty. Screen stays desaturated during rest. Unsettling ambient tones continue. Recovery is only 75%. The player's subconscious registers: *there is no peace here. Something must be done.* |
+
+#### Physics / World Detail Layer
+
+| Moral Index | Subtle World Changes |
+|---|---|
+| **80–100** | Flowers bloom (mechanical flora — LEDs, solar cells opening). Surfaces are clean. Water is clear. Everything feels maintained. |
+| **60–79** | Normal world state |
+| **40–59** | Litter appears. Minor disrepair — a cracked window, a flickering light, rust on railings. |
+| **20–39** | Graffiti (non-offensive — just territorial markings, faded slogans). Broken infrastructure. Puddles are murky. Plants are wilting. |
+| **0–19** | Structural decay everywhere. Collapsed sections. Sparking exposed wiring. Abandoned equipment. The world looks like no one cares for it — because no one does. |
+
+### 10C.4 The Restoration Effect
+
+**When the player acts against evil**, the regional Moral Index rises and the atmosphere heals — but **slowly**. This is deliberate:
+
+- Prosecuting a corrupt official: +5 to regional index (takes 2 game-days to manifest visually)
+- Feeding a starving settlement: +3 (manifests as slightly warmer light the next morning)
+- Stopping a crime ring: +8 (over 3 game-days, fog lifts, NPCs begin emerging)
+- Building a school/training facility: +10 (over a game-week, birds/chimes return)
+
+The player is **never told** the index changed. They just notice, over time, that the sky seems a little brighter, the NPCs seem a little more at ease, and when they rest... they actually feel rested.
+
+**This is the subconscious lesson:** *Evil makes the world unlivable for everyone. Good doesn't just help others — it heals the world itself. And you cannot rest peacefully in a world you chose not to fix.*
+
+### 10C.5 UE5 Implementation
+
+| System | Technology |
+|---|---|
+| **Moral Index tracking** | Per-region variable updated by Virtue Engine events. Hidden from UI. |
+| **Visual shifts** | Post-Process Volume blending controlled by index. Multiple LUT presets cross-faded. |
+| **Audio shifts** | MetaSounds parameter-driven ambience. Infrasound via low-pass filtered oscillators. |
+| **Weather bias** | Weather system probability tables weighted by index. |
+| **NPC behavior** | Behavior Tree blackboard reads regional index. Animation set shifts (confident ↔ anxious). |
+| **Rest interruptions** | Scripted subtle events triggered probabilistically based on index. |
+| **World decay/bloom** | PCG and blueprint-driven detail spawning (litter, graffiti, flowers) tied to index thresholds. |
+
+---
+
+## 11 — Character System
+
+### 11.1 Player Character (Operative)
+
+- Fully robotic, modular chassis. No gender/race — callsign + serial number.
+- Customizable: chassis plates, sensors, paint, decals, optic types.
+- **Virtue Glow**: Chassis subtly glows brighter based on character conduct score (visible to other players).
+
+### 11.2 Operative Classes
+
+| Class | Specialty | Unique Tools |
+|---|---|---|
+| **Engineer** | Repairs, construction, hacking | Multimeter, welding torch, drone |
+| **Medic** | Bio-systems, disease | Scanner, surgical tools, synthesizer |
+| **Pathfinder** | Exploration, analysis | Sensors, climbing gear, cartography drone |
+| **Sentinel** | Defense, coordination | Heavy armor, shield gen, overwatch drone |
+
+### 11.3 Asset Sourcing (Open-Source First)
+
+| Source | License | UE5 Ready? |
+|---|---|---|
+| **Quixel Megascans** | **Free with UE5** | ✅ Native |
+| **Fab Marketplace** | Free monthly (permanent once claimed) | ✅ Native |
+| **Sketchfab** (filter CC0/CC-BY) | CC0 / CC-BY | FBX → import |
+| **Kenney.nl** | **CC0 (public domain)** | FBX → import |
+| **OpenGameArt.org** | CC0 / CC-BY / GPL | Varies |
+| **poly.pizza** | **CC0** | GLTF → import |
+| **TurboSquid** (free filter) | Royalty-free / CC | FBX → import |
+| **ArtStation** (free robot packs) | Per-artist | Some native |
+
+> [!TIP]
+> AI agents handle the full pipeline: search → download → import → retarget skeleton → apply Megascans materials → place via MCP. Humans review visual quality only.
+
+---
+
+## 12 — Virtue & Character Engine
+
+> [!IMPORTANT]
+> This is the defining system of Project Axiom. Progression is **decision-based**, not grind-based. Players who act selfishly, rudely, or blindly stagnate or regress. Players who think, help, and grow are rewarded.
+
+### 12.1 The Virtue Score
+
+Every player has a **Virtue Score** (0–1000) composed of five pillars:
+
+| Pillar | What It Measures | Examples |
+|---|---|---|
+| **Compassion** | Helping others without expectation of reward | Feeding hungry NPCs, repairing a stranger's equipment, sharing resources with new players |
+| **Integrity** | Honesty, keeping promises, standing up for truth | Refusing to cheat a merchant, reporting an exploit instead of using it, telling an NPC difficult truth |
+| **Wisdom** | Critical thinking, independent reasoning, learning from mistakes | Questioning bad NPC advice before following it, choosing the correct repair method over the easy one |
+| **Civility** | Manners, respectful communication, conflict resolution | Greeting NPCs properly, de-escalating disputes, using respectful language in multiplayer chat |
+| **Service** | Using power, money, and knowledge to help others | Building infrastructure for a settlement, teaching a new player a skill, defending the vulnerable |
+
+### 12.2 How Virtue Is Earned
+
+| Action | Pillar Affected | Points |
+|---|---|---|
+| Share surplus fuel cells with a struggling NPC settlement | Compassion, Service | +15 |
+| Greet an NPC merchant respectfully before bargaining | Civility | +3 |
+| Refuse to follow an NPC's incorrect repair instructions after reasoning through why they're wrong | Wisdom, Integrity | +20 |
+| Voluntarily spend 10 minutes teaching a new multiplayer player how to solder | Service, Compassion | +25 |
+| Complete a humanitarian mission (supply delivery, medical aid) | Service | +30 |
+| De-escalate a conflict between two NPC factions through dialogue | Civility, Wisdom | +15 |
+| Report a game exploit to the community rather than abusing it | Integrity | +10 |
+
+### 12.3 How Virtue Is Lost
+
+| Action | Pillar Affected | Points |
+|---|---|---|
+| Steal resources from an NPC who trusted you | Integrity, Compassion | −25 |
+| Use profanity or insults in multiplayer chat | Civility | −10 |
+| Blindly follow an NPC's instructions that are factually wrong (when hints were available) | Wisdom | −15 |
+| Hoard resources while nearby NPCs are in crisis | Compassion, Service | −20 |
+| Refuse to help when directly asked and able | Service | −10 |
+| Rush through a repair without checking your work (and it breaks later) | Wisdom | −10 |
+| Exploit another player's trust in a trade | Integrity | −30 |
+
+### 12.4 Consequences of Virtue Score
+
+| Virtue Range | World State | Gameplay Effects |
+|---|---|---|
+| **800–1000 (Exemplary)** | NPCs seek you out for guidance. Settlements name things after you. | Best trade prices, exclusive missions, leadership roles, mentor badge visible to all players |
+| **600–799 (Respected)** | NPCs trust you. Most doors are open. | Good prices, full mission access, reputation precedes you |
+| **400–599 (Neutral)** | NPCs are wary. You're unknown. | Standard prices, standard access |
+| **200–399 (Distrusted)** | NPCs refuse to trade openly. Rumors spread. | Higher prices, some missions locked, NPCs warn each other about you |
+| **0–199 (Pariah)** | NPCs refuse to help you. Settlements deny entry. | Must rebuild trust through sustained good actions. AI Assistant enters "reflection mode." |
+
+### 12.5 The Anti-Blind-Obedience System
+
+> [!CAUTION]
+> The game **deliberately presents false information** through certain NPCs, signs, and even damaged data terminals. Players who follow blindly suffer real consequences.
+
+**How it works:**
+
+1. **The Setup**: An NPC authority figure gives instructions that are plausible but factually incorrect (e.g., "Connect the red wire to the positive terminal" when the schematic clearly shows it should go to ground).
+2. **The Clues**: The AI Assistant (in Socratic mode), the schematic, or environmental evidence contradicts the instruction. A thoughtful player will notice the discrepancy.
+3. **The Fork**:
+   - **Player follows blindly** → The repair fails. Equipment is damaged. The NPC says "I wasn't sure about that — you should have checked." Player loses Wisdom points.
+   - **Player questions it** → Opens a dialogue tree. Player can cite evidence. NPC either admits error or player discovers the NPC was testing them. Player gains Wisdom + Integrity points.
+4. **Escalation**: As the player's Wisdom score increases, the traps become more sophisticated (bad data in a terminal, a persuasive NPC with a hidden agenda, a popular opinion that's factually wrong).
+
+**This teaches:**
+- Don't trust authority blindly — verify.
+- Always check primary sources.
+- It's okay to respectfully disagree.
+- Critical thinking > social compliance.
+
+---
+
+## 13 — NPC Relationship & Social System
+
+### 13.1 NPC Personality Architecture
+
+Every NPC has:
+
+| Attribute | Description |
+|---|---|
+| **Personality type** | Introverted/Extroverted, Cautious/Bold, Generous/Stingy, Honest/Deceptive |
+| **Memory** | Remembers every interaction with the player (stored per-save). "You helped me last week — I won't forget that." |
+| **Trust level** | 0–100. Built through consistent good behavior, broken by betrayal. Takes time to rebuild. |
+| **Mood** | Affected by recent events, player actions, world state. A starving NPC is irritable. |
+| **Expertise** | Each NPC has a specialty (some are great engineers, some are terrible at it — and will give bad advice). |
+| **Manners expectation** | NPCs notice greetings, tone, patience. Rude players get cold responses. |
+
+### 13.2 Social Interactions
+
+| Interaction | Mechanic | What It Teaches |
+|---|---|---|
+| **Greeting** | Optional but tracked. Walking past without greeting = slight trust loss with formal NPCs. | Social etiquette |
+| **Asking for help** | Must say "please" (dialogue option). Demanding gets a penalty. | Manners, respect |
+| **Receiving help** | Must say "thank you" (dialogue option). Forgetting = trust stagnation. | Gratitude |
+| **Disagreeing** | Player can respectfully disagree (gains trust) or rudely dismiss (loses trust). | Conflict resolution |
+| **Bargaining** | Fair offers build trust. Lowballing insults the merchant. Generous offers earn loyalty. | Economics, fairness |
+| **Active listening** | NPCs give longer backstories if player doesn't skip dialogue. Skipping = NPCs notice. | Patience, empathy |
+| **Keeping promises** | If you say "I'll bring supplies," a timer starts. Failing = major trust loss. | Reliability |
+| **Apologizing** | After a mistake, player can apologize. Sincere (with corrective action) → forgiveness. Empty → distrust. | Accountability |
+
+### 13.3 NPC Archetypes
+
+| Type | Behavior | Player Learning |
+|---|---|---|
+| **The Mentor** | Patient, knowledgeable, gives increasingly complex challenges | How to learn from experts |
+| **The Trickster** | Gives deliberately bad advice to test critical thinking | Verify before trusting |
+| **The Merchant** | Responds to manners/fairness in pricing | Business ethics |
+| **The Refugee** | In need, asks for help, remembers kindness deeply | Compassion, service |
+| **The Leader** | Gives orders — sometimes wrong. Tests whether player follows blindly or questions | Independent thinking |
+| **The Bully** | Intimidates other NPCs. Player can intervene or ignore | Courage, standing up for others |
+| **The Learner** | Knows less than the player. Asks for teaching | Sharing knowledge, patience |
+| **The Elder** | Shares historical wisdom, parables tied to real history | Respect for experience, history |
+
+### 13.4 Multiplayer Conduct System
+
+> [!IMPORTANT]
+> The Virtue Engine extends to **real player interactions** in multiplayer.
+
+| Tracked Behavior | How It's Detected | Consequence |
+|---|---|---|
+| **Helpful chat messages** | NLP sentiment analysis (server-side) | Civility + Service points |
+| **Toxic language / insults** | Profanity filter + context-aware NLP | Civility loss, warnings, mute |
+| **Griefing** (destroying ally builds) | Server detects friendly-fire / sabotage patterns | Integrity loss, temp bans on repeat |
+| **Teaching new players** | Proximity + activity tracking (player stays near new player during tutorial tasks) | Service + Compassion points |
+| **Sharing resources** | Trade log analysis | Compassion points |
+| **Exploiting / cheating** | Anti-cheat + anomaly detection | Integrity = 0, account review |
+| **Positive voice chat** | Opt-in voice analysis (tone, not content) | Civility bonus |
+| **Reporting issues constructively** | Bug report quality scoring | Integrity + Wisdom points |
+
+**Enforcement Tiers:**
+1. **Gentle reminder** — AXIOM privately says "That language may hurt others. Would you like to rephrase?"
+2. **Soft penalty** — Civility score drops. NPC merchants raise prices.
+3. **Temporary restriction** — Voice/text muted for 1 hour. Must complete a "Community Service" mission to restore.
+4. **Suspension** — Repeated offenders temporarily lose multiplayer access.
+
+---
+
+## 14 — Decision-Based Progression (Replacing Grind)
+
+### 14.1 Core Philosophy
+
+```
+Traditional Game:  Kill enemies → Get XP → Level up → Repeat
+Project Axiom:     Make decisions → Face consequences → Learn → Grow
+```
+
+**There is no XP bar.** Progression happens across four dimensions:
+
+| Dimension | What Advances It | What Regresses It |
+|---|---|---|
+| **Knowledge** | Completing real procedures correctly, passing mastery challenges | N/A (knowledge only grows) |
+| **Virtue** | Good decisions, manners, helping others (§12) | Bad decisions, selfishness, rudeness |
+| **Capability** | Upgrading tools/chassis through crafting mastery | Equipment degrades without maintenance |
+| **Reputation** (per-faction) | Faction-specific trust built through missions and conduct | Betrayal, neglect, faction-hostile actions |
+
+### 14.2 Decision Cascades
+
+Every major decision creates a **cascade** of consequences:
+
+**Example: A settlement asks you to repair their water purifier.**
+
+| Decision Path | Immediate Result | Later Consequence |
+|---|---|---|
+| **Repair correctly (takes 30 min)** | Settlement has clean water | Population grows. New missions unlock. NPCs remember you. +Virtue. |
+| **Repair quickly but sloppily** | Appears fixed | Breaks again in 2 game-days. Disease outbreak. Settlement blames you. −Virtue. |
+| **Demand payment first** | Get paid upfront | Settlement remembers. Future help costs more. Neutral virtue. |
+| **Teach a settlement NPC to repair it** | Takes 45 min, NPC learns the skill | Settlement becomes self-sufficient. NPC teaches others. +Virtue. +Knowledge (teaching bonus). |
+| **Refuse and leave** | Nothing happens now | Settlement struggles. Other settlements hear. Reputation drops. |
+
+### 14.3 Anti-Dopamine Mechanics
+
+| Mechanic | How It Works |
+|---|---|
+| **No loot explosions** | Rewards are earned through process, not slot-machine drops |
+| **Delayed gratification** | Some decisions don't show consequences for game-days. Teaches patience. |
+| **No streaks / daily logins** | No FOMO mechanics. Play when you want. |
+| **Session awareness** | Every 60 mins: "You've been playing for an hour. Consider a break." |
+| **Reflection moments** | After key missions, AXIOM asks what you learned and what you'd do differently |
+| **No leaderboard by kills** | Leaderboards rank by: Knowledge earned, Virtue score, Missions mentored, Communities built |
+| **Meaningful failure** | Failure teaches. Repeated failure triggers AXIOM tutoring, not punishment. |
+
+### 14.4 Realistic Progression Pacing
+
+> [!IMPORTANT]
+> Progression in Project Axiom mirrors **real life**. Growth is **visible** — the player can see they are progressing — but it is **not fast**. Large-scale growth takes real hours of meaningful play, just like learning a real skill. There are no shortcuts, no XP boosters, no "skip to mastery."
+
+#### The Life-Pace Principle
+
+```
+Real life:   Learn to solder       → Days of practice    → Weeks to get good  → Months to master
+Project Axiom: Learn to solder     → 20–30 min practice  → 2–4 hours to get good → 8–15 hours to master
+
+Real life:   Earn community trust  → Weeks of showing up → Months of consistency → Years of service
+Project Axiom: Earn NPC trust      → 15–30 min of effort → 2–3 hours consistent → 6–10 hours of service
+
+Real life:   Understand a law      → Hours of reading    → Days of study     → Weeks of application
+Project Axiom: Learn constitutional law → 20 min introduction → 1–2 hours of cases → 4–8 hours of practice
+```
+
+**The conversion ratio**: ~1 real-life month of learning = ~2–4 hours of focused gameplay. Growth is compressed enough to be engaging, but slow enough that every step forward **feels earned**.
+
+#### Progression Time Scales
+
+| Dimension | Small Visible Progress | Meaningful Milestone | Major Growth | Mastery |
+|---|---|---|---|---|
+| **Knowledge (per discipline)** | 5–10 min (learn a single concept) | 30–60 min (complete a tutorial chain) | 2–4 hours (reach intermediate) | 8–15 hours (full mastery of one discipline) |
+| **Virtue Score** | Immediate +3–5 for a kind action | 1–2 hours to move up a tier (e.g., Neutral → Respected) | 5–10 hours to reach Exemplary | Sustained over entire play career — can always be lost |
+| **Reputation (per faction)** | 10–15 min to go from unknown to noticed | 1–2 hours to become trusted | 4–6 hours to become a faction leader | 10+ hours for legendary status |
+| **Capability (gear/chassis)** | Minutes to do a minor upgrade | 1–2 hours to craft a significant tool | 3–5 hours for a major chassis overhaul | Ongoing — equipment always degrades |
+
+#### Visible Progress, Not Hidden Progress
+
+The player **can see** their growth, but through organic indicators, not XP bars:
+
+| Indicator | How The Player Sees Progress |
+|---|---|
+| **Skill demonstrations** | Early: player fumbles a repair, takes 10 minutes. Later: same repair type takes 3 minutes with confident animations. The player *notices* they've gotten better. |
+| **NPC reactions** | Early: NPCs explain things slowly, don't trust you with complex tasks. Later: NPCs say "You've really improved — I have something harder for you." |
+| **Virtue Glow** | Chassis glow brightens gradually over hours of play. Other players can see it. |
+| **Knowledge certificates** | Physical in-game certificates displayed in your base. Each one represents hours of real learning. |
+| **Tool quality** | Early: crude tools, rough results. Later: precision instruments, clean work. The change is visible. |
+| **Mission complexity** | Early missions are simple. Over many hours, mission types evolve — more variables, higher stakes, multi-discipline challenges. |
+| **NPC dialogue depth** | NPCs who've known you for hours speak differently — they reference shared history, inside knowledge, past decisions. |
+| **Regional atmosphere** | If the player has spent hours fighting evil, the psychovisual system (§10C) shows a visibly better world. That's progress they can *see and feel*. |
+
+#### Anti-Acceleration Rules
+
+| Rule | Implementation |
+|---|---|
+| **No XP multipliers** | Nothing in the game speeds up progression rate. Period. |
+| **No "skip tutorial" for knowledge** | Every discipline must be learned from Level 0. No buying levels. |
+| **Virtue cannot be farmed** | Repeated identical actions give diminishing returns. You can't just greet 500 NPCs to max Civility. |
+| **Reputation requires variety** | Faction trust grows through diverse actions, not grinding one mission type. |
+| **No pay-to-progress** | Zero microtransactions that affect progression speed. Cosmetics only. |
+| **Mastery requires demonstration** | Reaching mastery in a discipline requires passing a complex, multi-step practical challenge — not just accumulating time. |
+| **Regression is faster than growth** | Losing Virtue happens fast (one betrayal = −30). Rebuilding takes sustained effort over hours. Just like real trust. |
+
+#### The Compound Growth Feeling
+
+Just like in real life, early progress feels slow and later progress accelerates — not because the rate changes, but because **knowledge compounds**:
+
+- A player who has mastered Electronics L3 and Mechanical L2 finds Robotics L1 easier — shared concepts carry over.
+- A player with high Virtue finds new factions trust them faster — reputation precedes them.
+- A player with multiple disciplines can tackle multi-discipline challenges that were impossible before — opening new content naturally.
+
+The player doesn't level up faster — they just have **more pathways available**. The world opens up as a consequence of everything they've built, slowly, over real hours of meaningful play.
+
+---
+
+## 15 — Multiplayer & Server Architecture
+
+### 15.1 Network Model
+
+```
+Matchmaking (EOS) → Dedicated Servers (AWS GameLift, per-region) → Clients
+Backend: Player DB (PostgreSQL) · LLM Gateway · Telemetry · Anti-Cheat · CDN · Virtue Ledger
+```
+
+### 15.2 Core Networking
+
+| Component | Technology |
+|---|---|
+| **Server Authority** | UE5 Dedicated Server (source build) |
+| **Replication** | UE5 Property Replication + RPCs |
+| **Prediction** | Client-side prediction + server reconciliation |
+| **Matchmaking** | Epic Online Services (EOS) — free, cross-platform |
+| **Voice Chat** | EOS Voice — push-to-talk, proximity-based |
+| **Anti-Cheat** | Easy Anti-Cheat (EOS) — free |
+| **Conduct Monitoring** | Server-side NLP + behavior analysis for Virtue Engine |
+
+### 15.3 Multiplayer Modes
+
+| Mode | Players | Description |
+|---|---|---|
+| **Co-op Campaign** | 2–4 | Story missions. Shared objectives, individual virtue tracking. |
+| **Expedition Squads** | 2–8 | Open-world exploration with shared discoveries. |
+| **Settlement Building** | 4–16 | Collaborative base construction. Leadership elected by virtue score. |
+| **Tactical Skirmish** | 4v4 to 16v16 | Objective-based PvP. Post-match virtue review. |
+| **Learning Labs** | 2–32 | Non-combat. Collaborative repair/science challenges. Classroom-friendly. |
+| **Community Service** | 2–8 | Humanitarian missions only. Double virtue rewards. |
+| **Family & Group Learning** | 2–8 | See §15.4 below. |
+
+### 15.4 Family & Group Learning Mode
+
+> [!NOTE]
+> Designed for **friends, families, and study groups** to navigate the entire game together as a learning unit.
+
+#### How It Works
+
+| Feature | Description |
+|---|---|
+| **Group creation** | Any player can create a Learning Group and invite others via friend code. Groups persist across sessions. |
+| **Shared world instance** | All group members explore the same world, see the same events, and encounter the same scenarios together. |
+| **Synchronized scenarios** | Events and knowledge-gated scenarios are tuned to the **group's average knowledge level** — ensuring no one is left behind and no one is bored. |
+| **AXIOM group mode** | AXIOM addresses the group, not just the individual. *"What does your group think?"* before giving conceptual data. Encourages discussion. |
+| **Role assignment** | Group leader can assign roles per scenario: one person diagnoses, one gathers supplies, one treats. Teaches teamwork and delegation. |
+| **Individual + group progress** | Each player's Knowledge and Virtue scores are tracked individually, but the group also has a **Group Virtue score** (average of all members). |
+| **Discussion prompts** | After events, AXIOM poses discussion questions for the group: *"Your group just faced an ethical dilemma. Take a moment to discuss — what would each of you have done differently?"* |
+| **No friendly fire** | Group members cannot harm each other. Griefing within groups is impossible. |
+| **Parental lead** | In family groups, a parent account can be designated as Group Lead. Group Lead receives all AXIOM logs, can restrict areas/scenarios, and can pause the session for discussion. |
+| **Group achievements** | Milestones for learning together: "Your group has collectively earned 50 Knowledge certificates." Displayed in group base. |
+
+#### Age-Adaptive Scaling
+
+| Group Composition | Adaptation |
+|---|---|
+| **All adults** | Full complexity. All disciplines available. Unrestricted scenario difficulty. |
+| **Adults + teens (13+)** | Full complexity. Parental dashboard active for teen accounts. |
+| **Family with children (8–12)** | Simplified vocabulary in AXIOM responses. More guided scenarios. Complex medical/legal content scaled down. Parental Lead required. |
+| **Classroom group** | Teacher account as Group Lead. Curriculum-aligned scenario selection. Post-session reports. |
+
+#### Group Event Types
+
+| Event | What the Group Does Together |
+|---|---|
+| **Group Repair Challenge** | A complex repair requiring multiple disciplines — each member contributes their specialty |
+| **Group Trial** | Members take different legal roles (prosecutor, defense, jury) in the same case |
+| **Group Expedition** | Explore a new biome together. Different members catalog different findings. |
+| **Group Medical Emergency** | Triage scenario — multiple patients, must coordinate who treats whom |
+| **Group Governance** | Establish rules for their settlement together through debate and voting |
+| **Group Moral Dilemma** | Ethical scenario with no clear right answer. Group discusses before deciding together. |
+
+---
+
+## 16 — UE5 MCP / Remote Control API Integration
+
+### 16.1 Available Tools
+
+| Tool | Function |
+|---|---|
+| **Remote Control API** (built-in) | HTTP/WebSocket API to read/write properties, call Blueprint functions |
+| **`chongdashu/unreal-mcp`** (GitHub) | Native UE plugin + Python MCP server. Actor/Blueprint/scene manipulation. |
+| **`py-ue5-mcp-server`** (GitHub) | Python MCP server for Claude/Gemini to control UE5. |
+| **`unreal-analyzer-mcp`** (GitHub) | C++ code analysis for AI context. |
+
+### 16.2 Setup
+
+1. Enable Remote Control API Plugin in UE5 Editor.
+2. Clone & install `chongdashu/unreal-mcp` into project `Plugins/`.
+3. Install Python dependencies. Configure AI client to connect on port `30010`.
+4. AI agents use MCP for: level prototyping, Blueprint generation, material assignment, lighting, asset placement.
+
+### 16.3 Limitations
+
+- All community MCP servers are **experimental**. No official Epic MCP planned (as of Feb 2026).
+- Best for **editor-time development**, not runtime.
+- Requires UE5 **source build** for dedicated server features.
+
+---
+
+## 17 — Graphics & Rendering
+
+| Feature | Application |
+|---|---|
+| **Nanite** | Cinema-quality meshes without LOD popping |
+| **Lumen** | Real-time GI, reflections, dynamic time-of-day |
+| **Virtual Shadow Maps** | Soft high-res shadows from all sources |
+| **Niagara VFX** | Sparks, smoke, rain, fire, energy shields, holograms |
+| **World Partition** | Seamless open-world streaming |
+| **PCG Framework** | Procedural foliage, debris for biomes |
+| **Chaos Physics** | Destruction, ragdoll, interaction |
+| **MetaSounds** | Procedural audio |
+
+Visual style: Photorealistic environments (Megascans) + stylized-industrial robots (visible gears, pistons, wiring, LEDs). Atmospheric volumetric fog, god rays, subtle post-processing.
+
+---
+
+## 18 — Audio Design
+
+Weapon audio (per-weapon, distance attenuation, reverb) · Environmental (biome soundscapes via MetaSounds) · Mechanical (servo whine, hydraulic hiss, foot clank) · Adaptive music (layers by intensity) · AI Assistant (TTS, adjustable) · Full 3D spatial audio with HRTF.
+
+---
+
+## 19 — UI/UX Design
+
+| Screen | Description |
+|---|---|
+| **Main Menu** | Cinematic biome vistas. Play, Settings, Learning Log, Virtue Dashboard, Multiplayer. |
+| **In-Game HUD** | Minimalist + contextual. Virtue Resonance glow on chassis. |
+| **Repair Interface** | Full-screen workbench with zoomable PCB/mechanical view. |
+| **AI Assistant Panel** | Slide-out panel. Chat, voice input, mode selector. |
+| **Virtue Dashboard** | Spider chart of 5 virtue pillars. Decision history log. NPC relationship map. |
+| **Multiplayer Lobby** | Server browser + conduct score visible. Squad formation. |
+
+**Accessibility:** Full key rebinding, controller support, colorblind modes, screen reader, subtitle sizing, visual sound indicators, independent difficulty presets.
+
+---
+
+## 20 — AI Agent Workforce (50 Workers)
+
+> [!IMPORTANT]
+> This section defines the **exact roles, responsibilities, quality gates, and escalation protocols** for each AI agent. All AI agents operate under human director supervision.
+
+### 20.1 Workforce Architecture
+
+```
+┌─────────────────────────────────────────┐
+│         HUMAN LEADERSHIP (5–8)          │
+│  Game Director · Tech Lead · Art Dir.   │
+│  Curriculum Lead · QA Lead             │
+└──────────────────┬──────────────────────┘
+                   │ Reviews, approves, taste-checks
+                   ▼
+┌─────────────────────────────────────────┐
+│        AI AGENT ORCHESTRATOR            │
+│  (Task queue, assignment, monitoring)   │
+└──────────────────┬──────────────────────┘
+                   │ Assigns tasks, collects outputs
+        ┌──────────┼──────────┐
+        ▼          ▼          ▼
+   ┌─────────┐ ┌──────┐ ┌─────────┐
+   │ Code    │ │ Art  │ │ Content │  ... (12 teams)
+   │ Agents  │ │Agents│ │ Agents  │
+   └─────────┘ └──────┘ └─────────┘
+```
+
+### 20.2 AI Agent Roles (Detailed)
+
+---
+
+#### ROLE 1: C++ Gameplay Engineers (8 agents)
+
+**Model type:** Code-specialized LLM (Claude, Gemini, GPT-4o via Cursor/MCP)
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Movement system (§3) | `CharacterMovementComponent` subclass | Must pass physics unit tests. Slide feel = 0.8s, momentum curves match spec. |
+| Weapon system (§4) | Ballistics, recoil, penetration, damage | Projectile accuracy within 2% of physics model. Recoil patterns match design. |
+| Networking (§15) | Replication, RPCs, prediction | Zero desync in 100ms latency test. Server reconciliation < 3 frames. |
+| Virtue Engine (§12) | Score calculations, cascade triggers | All decision paths produce correct virtue deltas per spec. 100% test coverage. |
+| NPC AI (§13) | Behavior trees, memory, personality | NPCs pass "Turing-lite" test: 5 human testers rate interactions as believable 4/5. |
+
+**If standards not met:**
+1. Agent re-generates code with failing test output as context.
+2. If 3 attempts fail → task escalated to Tech Lead (human) for architecture review.
+3. If systemic failures → agent prompt/config re-tuned by Tech Lead.
+
+---
+
+#### ROLE 2: Blueprint Designers (4 agents)
+
+**Model type:** Code LLM with UE5 MCP access
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Repair workbench interfaces (§7) | Interactive UMG blueprints | Every repair step matches real-world procedure. Curriculum Lead verifies. |
+| Door/trigger/puzzle blueprints | Event-driven gameplay scripting | Zero edge-case hangs. All triggers fire reliably under load. |
+| HUD widgets (§5) | UMG status bars, virtue glow | Renders at 60fps. Responds within 1 frame of state change. |
+
+**If standards not met:**
+1. Agent receives failing test + screenshot (if visual). Re-generates.
+2. After 3 failures → human Blueprint review via editor.
+
+---
+
+#### ROLE 3: Level Construction Agents (6 agents)
+
+**Model type:** LLM with UE5 MCP connection
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Biome construction (§6) | Populated levels with terrain, props, lighting | Art Director approves visual quality in-editor. Nav mesh must cover 95%+ walkable area. |
+| Asset placement | Markers, spawns, props, NPC positions | No floating objects, no Z-fighting, no nav-blocking errors. |
+| Lighting setup | Time-of-day presets per biome | Lumen GI active, no light leaks, atmosphere matches concept art. |
+| PCG configuration | Foliage rules, debris distribution | Biome-appropriate density. No vegetation in water/lava. |
+
+**If standards not met:**
+1. Art Director reviews in UE5 viewport, provides specific feedback.
+2. Agent receives screenshot + correction notes. Re-executes via MCP.
+3. Persistent issues → level section handed to human for manual polish.
+
+---
+
+#### ROLE 4: Asset Pipeline Agents (4 agents)
+
+**Model type:** Scripting LLM + asset library API access
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Asset discovery | Search CC0/CC-BY libraries for needed meshes | License must be verified CC0 or CC-BY. Document provenance. |
+| Import & retarget | FBX/GLTF → UE5 skeletal/static mesh | Clean import: no broken UVs, correct scale, mapped to project skeleton. |
+| Material application | Apply Megascans materials to imported meshes | Material match approved by Art Director. PBR-correct. |
+| License audit log | Spreadsheet of every asset with source/license/URL | 100% coverage. Zero unlicensed assets. Updated per import. |
+
+**If standards not met:**
+1. Broken imports flagged automatically by UE5 import warnings.
+2. Agent re-imports with corrected settings.
+3. License violations → asset removed immediately. Agent re-searches for alternative.
+
+---
+
+#### ROLE 5: Content & Curriculum Writers (6 agents)
+
+**Model type:** General-purpose LLM with RAG over educational databases
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Curriculum content (§8) | Lesson plans per discipline, mapped to gameplay | Factual accuracy verified by Curriculum Lead. Age-appropriate. |
+| NPC dialogue (§13) | Personality-consistent dialogue trees | Manners system enforced. No anachronisms. Passes tone review. |
+| Quest narratives (§10) | Mission scripts with decision branches | All branches have consequences. Historical events are accurate. |
+| AI Assistant prompts (§9) | System prompts, RAG knowledge base entries | Responses pass safety filter. Socratic mode actually asks questions, not gives answers. |
+| Anti-blind-obedience traps (§12.5) | Incorrect-information scenarios with correct alternatives | Curriculum Lead verifies the "correct" answer is truly correct. |
+
+**If standards not met:**
+1. Curriculum Lead flags inaccuracies with corrections.
+2. Agent re-writes with corrections as explicit constraints.
+3. Repeated factual errors → agent's RAG sources updated/expanded.
+
+---
+
+#### ROLE 6: QA & Test Agents (10 agents)
+
+**Model type:** Code LLM for test scripting + automated fuzzing
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Unit tests | Per-system test suites (movement, ballistics, virtue scoring) | 90%+ code coverage. All tests pass on CI. |
+| Integration tests | Cross-system tests (virtue + NPC + dialogue) | Decision cascades produce correct outcomes end-to-end. |
+| Multiplayer stress tests | Simulated 32-player sessions | No crashes, < 5% packet loss, server tick rate stable at 60Hz. |
+| Exploit probing | Attempt to break virtue system, economy, trades | Report all discovered exploits with reproduction steps. |
+| Regression testing | Re-run full suite after every commit | Zero regressions. Any new failure blocks merge. |
+
+**If standards not met:**
+1. Failing tests block deployment automatically (CI gate).
+2. QA agent generates detailed bug report → assigned to responsible code agent.
+3. Critical bugs → human Tech Lead / QA Lead review.
+
+---
+
+#### ROLE 7: Audio Generation Agents (3 agents)
+
+**Model type:** Audio-gen AI (Stable Audio, Eleven Labs, Udio)
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| SFX per weapon/environment | WAV/OGG files matching spec | Art Director listening test. No clipping, correct duration, loopable ambience. |
+| Adaptive music layers | Stems for combat/explore/tension | Seamless crossfade between layers. Mood-appropriate. |
+| NPC voice lines | Synthesized robotic voice | Matches personality type. Not uncanny-valley. Clear diction. |
+
+**If standards not met:** Human Art Director requests regeneration with adjusted parameters.
+
+---
+
+#### ROLE 8: DevOps & Infrastructure Agents (3 agents)
+
+**Model type:** Code LLM
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| CI/CD pipeline | GitHub Actions / Jenkins configuration | Build + test + deploy in < 30 min. Zero manual steps. |
+| AWS GameLift setup | Terraform/CloudFormation scripts | Auto-scaling 2–50 instances. < 100ms matchmaking. |
+| Monitoring dashboards | Grafana + Prometheus configs | Player count, server health, virtue score distribution, crash rate visible. |
+
+**If standards not met:** Human DevOps lead manually reviews infrastructure configs.
+
+---
+
+#### ROLE 9: Virtue System Agents (3 agents)
+
+**Model type:** LLM with ethics/philosophy RAG
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| Virtue scoring algorithms | Point tables for all actions (§12.2, 12.3) | Reviewed by Curriculum Lead for ethical alignment. No perverse incentives. |
+| Decision cascade design | Consequence trees for all missions (§14.2) | Every branch has a unique consequence. No "correct" answer is actually wrong. |
+| Multiplayer conduct rules | NLP models for chat analysis, behavior detection | < 1% false positive rate on toxicity detection. Human appeal process exists. |
+
+**If standards not met:** Curriculum Lead + Game Director review together. This is the most sensitive system.
+
+---
+
+#### ROLE 10: NPC Personality Agents (3 agents)
+
+**Model type:** LLM fine-tuned on dialogue/personality
+
+| Responsibility | Deliverable | Quality Standard |
+|---|---|---|
+| NPC personality profiles | Trait matrices for all NPCs (§13.1) | Each NPC has unique personality. No two merchants feel identical. |
+| Memory system design | Data structures for NPC memory | NPCs correctly remember past interactions across 20+ encounters. |
+| Relationship dynamics | Trust gain/loss curves, mood modeling | Trust changes feel natural. Rebuilding trust takes longer than building it. |
+
+**If standards not met:** Playtest sessions. If testers can't distinguish NPCs or memory fails → re-design.
+
+---
+
+### 20.3 Quality Enforcement Protocol
+
+```
+           ┌──────────┐
+           │ Agent     │
+           │ produces  │
+           │ output    │
+           └─────┬────┘
+                 │
+                 ▼
+       ┌─────────────────┐
+       │ Automated Tests  │──── FAIL ──→ Agent retry (max 3)
+       │ (CI pipeline)    │                    │
+       └────────┬────────┘              Still fails?
+                │ PASS                        │
+                ▼                             ▼
+       ┌─────────────────┐          ┌─────────────────┐
+       │  Peer AI Review  │──FAIL──→│  Human Lead      │
+       │  (another agent  │         │  Reviews          │
+       │   reviews code)  │         └────────┬────────┘
+       └────────┬────────┘                   │
+                │ PASS                  Provides fix
+                ▼                      direction
+       ┌─────────────────┐                   │
+       │  Human Spot      │                   ▼
+       │  Check (random   │          Agent retries with
+       │  10% sample)     │          human guidance
+       └────────┬────────┘
+                │ PASS
+                ▼
+       ┌─────────────────┐
+       │    MERGED        │
+       └─────────────────┘
+```
+
+### 20.4 Human Roles (5–8 people)
+
+| Human Role | Count | Responsibility |
+|---|---|---|
+| **Game Director** | 1 | Vision, pillar enforcement, final taste decisions, virtue system ethics review |
+| **Tech Lead** | 1 | Architecture decisions, code agent supervision, MCP config, debugging escalations |
+| **Art Director** | 1 | Visual quality gates, asset approval, lighting/atmosphere review in-editor |
+| **Curriculum Lead** | 1 | Factual accuracy of all educational content, virtue scoring ethics, anti-obedience trap validation |
+| **QA Lead** | 1 | Test strategy, exploit review, multiplayer stability sign-off |
+| **DevOps** (optional) | 0–1 | Server infrastructure oversight, cost monitoring |
+| **Community Manager** (post-launch) | 0–1 | Player conduct appeals, educator partnerships |
+| **Business/Legal** (part-time) | 0–1 | Asset license audit, store submission, ESRB rating |
+
+---
+
+## 21 — Production Timeline (AI-Accelerated)
+
+### Phase 1 — Pre-Production (Months 1–3)
+
+| Task | AI Agents | Human | Deliverable |
+|---|---|---|---|
+| Finalize GDD | Content agents | Game Director | Approved GDD |
+| UE5 project setup + MCP | DevOps agents | Tech Lead | Configured repo + AI pipeline |
+| Asset discovery + import pipeline | Asset agents | Art Director | 200+ CC0/CC-BY assets imported |
+| Curriculum design (first 5 disciplines) | Curriculum agents | Curriculum Lead | Lesson plans mapped to gameplay |
+| Movement prototype | Code agents | Tech Lead | Playable FPS movement |
+
+### Phase 2 — Vertical Slice (Months 4–8)
+
+| Task | AI Agents | Human | Deliverable |
+|---|---|---|---|
+| Full movement system | Code (8) | Tech Lead reviews | All states polished |
+| Weapon system (2 types) | Code (4) | Tech Lead reviews | Shooting prototype |
+| AI Bot system | Code (4) | Tech Lead reviews | Patrol + tactical bots |
+| One biome (Urban Decay) | Level (6) + Asset (4) | Art Director reviews | Playable level |
+| PCB repair workbench | Blueprint (4) + Curriculum (2) | Curriculum Lead verifies | Full repair flow |
+| HUD + survival + virtue display | Blueprint (2) | Art Director | Functional HUD |
+| AI Assistant prototype | Code (2) + Content (2) | Curriculum Lead | Working assistant |
+| Virtue Engine v1 | Virtue (3) + Code (2) | Game Director | Decision tracking active |
+| NPC relationship system v1 | NPC (3) + Code (2) | Game Director | 10 NPCs with memory + personality |
+
+### Phase 3 — Alpha (Months 9–14)
+
+All 7 biomes · Full weapon roster · All bot tiers · Mechanical/medical repair · Campaign Act 1 · Multiplayer co-op · Full virtue system · 30+ NPCs · Audio pass · Progression system
+
+### Phase 4 — Beta (Months 15–20)
+
+Full campaign · PvP modes · All 18+ disciplines · Server deployment · Anti-cheat · Multiplayer conduct system · Optimization · Closed beta
+
+### Phase 5 — Launch (Months 21–24+)
+
+Polish · Store submission · Marketing · Launch · Post-launch content · Community modding support
+
+**Total timeline: ~24 months** (reduced from 30 due to AI parallelism).
+
+---
+
+## 22 — Technical Requirements
+
+### Minimum PC Specs
+
+| Component | Minimum | Recommended |
+|---|---|---|
+| **CPU** | Ryzen 5 3600 / i5-10400 | Ryzen 7 5800X / i7-12700K |
+| **GPU** | RTX 3060 / RX 6600 XT | RTX 4070 / RX 7800 XT |
+| **RAM** | 16 GB | 32 GB |
+| **Storage** | 100 GB SSD | 100 GB NVMe SSD |
+
+---
+
+## 23 — Risk Register
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Scope creep (18 disciplines) | High | High | Phase disciplines. Launch with 5. |
+| LLM costs at scale | Medium | High | Cache queries, rate-limit, smaller models for simple tasks |
+| Virtue system feels preachy | Medium | High | Playtest extensively. Consequences should feel natural, not lectured. |
+| AI agent output quality inconsistency | Medium | Medium | 3-retry protocol + human spot checks + peer AI review |
+| False positives in multiplayer conduct detection | Medium | High | < 1% FP rate target. Human appeal process. NLP continuously trained. |
+| NPC anti-obedience traps feel unfair | Medium | Medium | Always provide sufficient clues. AXIOM hints available. |
+| Educational accuracy errors | Medium | High | Curriculum Lead reviews all content. Community reporting system. |
+| Player retention | Medium | High | Gameplay must be fun first, educational second. Virtue is the spice, not the meal. |
+
+---
+
+## 24 — Success Metrics
+
+| Metric | Target |
+|---|---|
+| **Player Retention** (Day 7) | >40% |
+| **Session Length** | 45–90 min (healthy) |
+| **Virtue Score Growth** | Average player grows >50 pts/month |
+| **Knowledge Certificates** | >60% earn ≥1/month |
+| **Multiplayer Conduct Score** | >85% of players maintain Civility >500 |
+| **NPC Interaction Rate** | >70% of players engage in 5+ NPC dialogues per session |
+| **Anti-Obedience Trap Success** | >50% of players question wrong instructions by Month 3 |
+| **Educator Adoption** | 100+ classrooms within Year 1 |
+
+---
+
+## 25 — Parental & Educator Dashboard
+
+| Feature | Description |
+|---|---|
+| **Session reports** | Time played, biomes visited, topics studied |
+| **Virtue breakdown** | Spider chart of 5 pillars over time |
+| **Decision log** | Key choices made and their consequences |
+| **Knowledge earned** | Certificates, concepts mastered, disciplines explored |
+| **Social conduct** | Multiplayer civility score, interactions flagged (if any) |
+| **AI Assistant transcripts** | Full chat history for review |
+| **Learning recommendations** | "Your child excels in electronics but hasn't explored medicine yet" |
+| **Screen time controls** | Set daily/weekly limits. Mandatory break reminders. |
+
+---
+
+## 26 — Getting Started (Solo + 50 AI Agents)
+
+> [!TIP]
+> 1. Set up UE5 source build + `chongdashu/unreal-mcp` for AI-assisted development.
+> 2. Deploy AI agent orchestrator (task queue assigning work to LLM instances).
+> 3. Asset agents: search & import 200+ CC0 robot/environment meshes from Sketchfab, Kenney, Megascans.
+> 4. Code agents: build movement system (§3) as first milestone.
+> 5. Blueprint agents: prototype PCB repair workbench (§7.1).
+> 6. Content agents: write first 10 NPC personalities + dialogue trees + anti-obedience traps.
+> 7. Virtue agents: implement scoring engine + decision cascade for first mission.
+> 8. Code agents: integrate AI Assistant (§9) with cloud LLM.
+> 9. Level agents: build Urban Decay biome via MCP. Art Director reviews.
+> 10. QA agents: full test suite. Human playtest. Iterate.
+> 11. That's your vertical slice — a single biome with virtue tracking, NPC relationships, repair mechanics, and AI assistant.

@@ -1,0 +1,106 @@
+:root {
+  --bg-outer: #0f1720;
+  --bg-inner: #1a2735;
+  --panel: rgba(10, 18, 28, 0.85);
+  --text: #d5dfeb;
+  --muted: #9eb0c3;
+  --accent: #59d0ff;
+  --accent-strong: #1d9dd1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(circle at 20% 15%, var(--bg-inner), var(--bg-outer));
+  color: var(--text);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.app {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  position: relative;
+}
+
+#game-canvas {
+  width: min(96vw, 1200px);
+  aspect-ratio: 16 / 9;
+  max-height: 92vh;
+  border: 1px solid rgba(120, 160, 190, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.38);
+  background: transparent;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 720px);
+  height: fit-content;
+  border-radius: 14px;
+  border: 1px solid rgba(120, 160, 190, 0.35);
+  background: var(--panel);
+  backdrop-filter: blur(4px);
+  padding: 18px 20px;
+  text-align: center;
+}
+
+.overlay h1,
+.overlay h2 {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.overlay p {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.overlay .controls {
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+#start-btn {
+  appearance: none;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 0.98rem;
+  cursor: pointer;
+  color: #061019;
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+#start-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+#start-btn:active {
+  transform: translateY(0);
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .overlay {
+    padding: 14px;
+  }
+
+  .overlay .controls {
+    font-size: 0.88rem;
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Axiom - Movement Prototype</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app">
+    <canvas id="game-canvas" aria-label="Project Axiom movement prototype"></canvas>
+
+    <section id="menu-overlay" class="overlay">
+      <h1>Project Axiom</h1>
+      <p>Movement Vertical Slice Prototype</p>
+      <button id="start-btn" type="button">Start Simulation</button>
+      <p class="controls">
+        Move: Arrow Keys or A/D | Sprint: Shift or Up Arrow | Crouch/Slide: C, B, or Down Arrow<br>
+        Jump/Thruster: Space | ADS: Q or Right Mouse | Pause: P or Enter | Fullscreen: F
+      </p>
+    </section>
+
+    <section id="pause-overlay" class="overlay hidden">
+      <h2>Paused</h2>
+      <p>Press P to resume.</p>
+    </section>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Node/web harness
+node_modules/
+output/
+*.log
+
+# Unreal Engine generated data
+AxiomUE5/Binaries/
+AxiomUE5/DerivedDataCache/
+AxiomUE5/Intermediate/
+AxiomUE5/Saved/
+AxiomUE5/.vs/
+
+# IDE/project-user artifacts
+*.xcworkspace
+*.xcodeproj
+*.xcresult
+*.sln
+*.VC.db
+*.VC.opendb
+*.VC.VC.opendb
+*.opensdf
+*.sdf
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.ipch
